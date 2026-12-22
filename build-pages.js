@@ -6,4 +6,4 @@ if(path.dirname(path.resolve(dist))!==path.resolve(root))throw new Error('Refusi
 fs.rmSync(dist,{recursive:true,force:true});
 fs.mkdirSync(dist,{recursive:true});
 for(const file of files)fs.copyFileSync(path.join(root,file),path.join(dist,file));
-console.log(`Prepared ${files.length} Cloudflare Pages assets in dist/`);
+console.log(`Prepared ${files.length} Cloudflare Worker assets in dist/`);

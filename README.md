@@ -4,7 +4,7 @@ Kitsune — небольшое веб-приложение на русском �
 
 ## Содержание
 
-- [Развёртывание на Cloudflare Pages](#развёртывание-на-cloudflare-pages)
+- [Развёртывание на Cloudflare Workers](#развёртывание-на-cloudflare-workers)
 - [Запуск приложения локально](#запуск-приложения-локально)
 - [Навигация](#навигация)
 - [Тест на персонажа](#тест-на-персонажа)
@@ -15,9 +15,9 @@ Kitsune — небольшое веб-приложение на русском �
 - [Хранение данных](#хранение-данных)
 - [Решение проблем](#решение-проблем)
 
-## Развёртывание на Cloudflare Pages
+## Развёртывание на Cloudflare Workers
 
-Приложение подготовлено к публикации через Cloudflare Pages Functions и D1. Pages Functions обслуживают API, а D1 хранит аккаунты, сессии, лайки, подборки аниме и пользовательские рецепты. Статическая сборка копирует в `dist/` только публичные HTML, CSS и JavaScript файлы; локальная база `kitsune.db`, `.env` и исходники сервера в сайт не попадают.
+Приложение работает как Cloudflare Worker: `worker.js` направляет запросы `/api/*` в API, а статические страницы и ресурсы отдаёт Static Assets. D1 хранит аккаунты, сессии, лайки, подборки аниме и пользовательские рецепты. Сборка копирует в `dist/` только публичные HTML, CSS и JavaScript файлы; локальная база `kitsune.db`, `.env` и Node сервер в Worker не публикуются.
 
 1. Установите Node.js и выполните вход в Cloudflare:
 
@@ -33,39 +33,35 @@ Kitsune — небольшое веб-приложение на русском �
 
    Скопируйте выданный `database_id` в `wrangler.toml`, заменив `REPLACE_WITH_D1_DATABASE_ID`.
 
-3. Создайте Pages проект с именем из `wrangler.toml`:
-
-   ```bash
-   npx wrangler pages project create kitsune-anime-kitchen
-   ```
-
-4. Примените схему к production базе:
+3. Примените схему к production базе:
 
    ```bash
    npx wrangler d1 migrations apply kitsune-db --remote
    ```
 
-5. Если нужны AI рекомендации, задайте API ключ как секрет Cloudflare:
+4. Если нужны AI рекомендации, задайте API ключ как секрет Worker:
 
    ```bash
-   npx wrangler pages secret put OPENROUTER_API_KEY --project-name kitsune-anime-kitchen
+   npx wrangler secret put OPENROUTER_API_KEY
    ```
 
    Вставьте ключ в приглашение Wrangler. Без ключа страницы и остальные функции работают; рекомендации аниме используют встроенный подбор по жанрам.
 
-6. Соберите и опубликуйте Pages проект:
+5. Соберите и опубликуйте Worker:
 
    ```bash
-   npm run pages:deploy
+   npm run deploy
    ```
 
-   Команда публикует содержимое `dist/` вместе с Functions из `functions/`. Для предварительного просмотра после настройки D1 используйте `npm run pages:dev`.
+   Команда публикует Worker и файлы из `dist/`. Для локального preview после настройки D1 используйте `npm run dev`.
 
-Для локального запуска Pages Functions создайте `.dev.vars` по примеру `.dev.vars.example` и примените схему к локальной D1 базе командой `npx wrangler d1 migrations apply kitsune-db --local`. Затем `npm run pages:dev` поднимет локальное Pages окружение. В Cloudflare Pages project можно подключить репозиторий и задать build command `npm run build`, output directory `dist`. При использовании `wrangler.toml` конфигурация файла служит источником настроек привязки D1. Не публикуйте вручную содержимое корня репозитория вместо `dist/`.
+   Если Cloudflare просит отдельные команды **Build** и **Deploy**, задайте `npm run build` и `npm run deploy`. Публикация выполняется командой `wrangler deploy`, потому что проект настроен как Worker, а не Pages.
+
+Для локального preview создайте `.dev.vars` по примеру `.dev.vars.example` и примените схему к локальной D1 базе командой `npx wrangler d1 migrations apply kitsune-db --local`. Затем `npm run dev` запустит Worker и локальные Static Assets. В Cloudflare Build задайте build command `npm run build`; Deploy command — `npm run deploy`. Привязка D1 и assets задаётся в `wrangler.toml`.
 
 Таблица миграций находится в `migrations/0001_initial.sql`. Текущие аккаунты и содержимое локального `kitsune.db` автоматически в D1 не переносятся; это отдельная операция импорта, если нужно сохранить существующие данные.
 
-Официальные инструкции: [Pages Functions configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) и [D1 migrations](https://developers.cloudflare.com/d1/wrangler-commands/#migrations).
+Официальные инструкции: [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Static Assets binding и `run_worker_first`](https://developers.cloudflare.com/workers/static-assets/binding/) и [D1 migrations](https://developers.cloudflare.com/d1/wrangler-commands/#migrations).
 
 ## Запуск приложения локально
 

@@ -1,1 +1,1 @@
-{"name":"kitsune-anime-kitchen","private":true,"version":"1.0.0","engines":{"node":">=22.13.0"},"scripts":{"start":"node server.js","build":"node build-pages.js","pages:dev":"npm run build && npx wrangler pages dev dist","pages:deploy":"npm run build && npx wrangler pages deploy dist"}}
+{"name":"kitsune-anime-kitchen","private":true,"version":"1.0.0","engines":{"node":">=22.13.0"},"scripts":{"start":"node server.js","build":"node build-pages.js","dev":"npm run build && npx wrangler dev","deploy":"npm run build && npx wrangler deploy"}}
