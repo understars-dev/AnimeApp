@@ -10,5 +10,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DATABASE"
 database_name = "kitsune-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "15be8d6d-0396-4a52-b4ff-d5def03a64b6"
 migrations_dir = "migrations"
