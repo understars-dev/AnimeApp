@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Любимые аниме — Kitsune</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="logo" href="index.html"><span>狐</span> kitsune</a>
+      <nav>
+        <a href="index.html">Тест</a>
+        <a href="kitchen.html">Японская кухня</a>
+        <a class="active" href="anime.html">Любимые аниме</a>
+        <a href="profile.html">Профиль</a>
+      </nav>
+      <span class="header-note">аниме · вкусы Японии ✦</span>
+    </header>
+    <main>
+      <section class="page anime-page">
+        <div class="section-heading">
+          <div><p class="eyebrow">ТВОЯ АНИМЕ-КОЛЛЕКЦИЯ</p><h1>Выбери <i>любимые</i></h1></div>
+          <p>Отметь до девяти тайтлов, которые хочется пересматривать. Выбор сохранится в твоём аккаунте.</p>
+        </div>
+        <div class="anime-selection-bar">
+          <p><strong id="selectedCount">0</strong> из 9 выбрано</p>
+          <div class="anime-progress" aria-hidden="true"><span id="selectionProgress"></span></div>
+          <button class="submit-recipe" id="saveAnime" type="button">Сохранить выбор ✦</button>
+        </div>
+        <section class="anime-picked" aria-labelledby="pickedHeading">
+          <div class="anime-picked-heading"><div><p class="eyebrow">ТВОЯ ПОДБОРКА</p><h2 id="pickedHeading">Моя девятка</h2></div><p>Добавляй аниме через поиск. Нажми на выбранный тайтл, чтобы убрать его.</p></div>
+          <div class="anime-picked-grid" id="selectedAnimeGrid" aria-label="Выбранные аниме, сетка девять мест"></div>
+        </section>
+        <section class="similar-users" aria-labelledby="similarUsersHeading">
+          <div class="similar-users-heading"><div><p class="eyebrow">ПОХОЖИЕ ВКУСЫ</p><h2 id="similarUsersHeading">Фанаты с похожей подборкой</h2></div><p>Сначала показываем тех, у кого больше любимых аниме совпадает с твоими.</p></div>
+          <div class="similar-users-list" id="similarUsersList" aria-live="polite"><p class="similar-users-empty">Загружаем пользователей…</p></div>
+        </section>
+        <p class="form-error" id="animeError" role="status"></p>
+        <label class="anime-search"><span>Найти и добавить аниме</span><input id="animeSearch" type="search" placeholder="Например, фэнтези или Наруто" autocomplete="off" /><b aria-hidden="true">⌕</b></label>
+        <div class="anime-catalog" id="animeCatalog" aria-label="Результаты поиска"></div>
+        <section class="recommendation-panel">
+          <div class="recommendation-heading">
+            <div><p class="eyebrow">ПОД ТВОЙ ВКУС</p><h2>Что посмотреть <i>дальше?</i></h2><p id="recommendationHint">Сохрани девять выбранных аниме, чтобы получить персональные рекомендации.</p></div>
+            <button class="new-recipe-button" id="recommendAnime" type="button" disabled>Подобрать 9 аниме ✦</button>
+          </div>
+          <p class="form-error" id="recommendationError" role="status"></p>
+          <div id="recommendationResults" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+    <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
+    <script src="anime.js"></script>
+  </body>
+</html>

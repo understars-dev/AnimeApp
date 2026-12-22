@@ -1,0 +1,9 @@
+name = "kitsune-anime-kitchen"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-08"
+
+[[d1_databases]]
+binding = "DATABASE"
+database_name = "kitsune-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
