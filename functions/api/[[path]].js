@@ -12,7 +12,7 @@ const hex=bytes=>Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padSta
 const fromHex=value=>new Uint8Array(value.match(/.{2}/g).map(byte=>parseInt(byte,16)));
 const randomHex=length=>hex(crypto.getRandomValues(new Uint8Array(length)));
 async function digest(value){return hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:150000,hash:'SHA-256'},key,256));}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));}
 async function readJson(request,maxBytes=900_000){const text=await request.text();if(encoder.encode(text).length>maxBytes)throw new Error('Слишком большой запрос.');return JSON.parse(text||'{}');}
 async function currentUser(request,db){const token=getCookie(request,cookieName);if(!token)return null;return db.prepare('SELECT u.id,u.name,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?').bind(await digest(token),Date.now()).first();}
 function cookie(token,request,maxAge=60*60*24*30){const secure=new URL(request.url).protocol==='https:'?'; Secure':'';return `${cookieName}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;}
