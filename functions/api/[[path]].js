@@ -23,6 +23,10 @@ export async function onRequest({request,env}){
   const db=env.DATABASE,url=new URL(request.url),route=url.pathname,method=request.method;
   if(!db)return error('Не настроено подключение D1: требуется binding DATABASE.',503);
   try{
+    if(route==='/api/health'&&method==='GET'){
+      await db.prepare('SELECT 1 AS ok').first();
+      return json({ok:true,service:'kitsune-worker',database:'connected'});
+    }
     if(route==='/api/auth/register'&&method==='POST'){
       if(!hasHeader(request,'Origin',url.origin))return error('Недопустимый источник запроса.',403);
       const {name,email,password}=await readJson(request,20_000);if(typeof name!=='string'||!name.trim()||name.trim().length>40||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||password.length<8)return error('Укажите имя, действующий e-mail и пароль не короче 8 символов.');
