@@ -24,8 +24,10 @@ export async function onRequest({request,env}){
   if(!db)return error('Не настроено подключение D1: требуется binding DATABASE.',503);
   try{
     if(route==='/api/health'&&method==='GET'){
-      await db.prepare('SELECT 1 AS ok').first();
-      return json({ok:true,service:'kitsune-worker',database:'connected'});
+      const {results=[]}=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','recipe_likes','favorite_anime','user_recipes')").all();
+      const found=new Set(results.map(row=>row.name)),required=['users','sessions','recipe_likes','favorite_anime','user_recipes'],missing=required.filter(name=>!found.has(name));
+      if(missing.length)return json({ok:false,service:'kitsune-worker',database:'connected',error:'D1 migration is not applied.',missingTables:missing},503);
+      return json({ok:true,service:'kitsune-worker',database:'connected',schema:'ready'});
     }
     if(route==='/api/auth/register'&&method==='POST'){
       if(!hasHeader(request,'Origin',url.origin))return error('Недопустимый источник запроса.',403);
@@ -67,5 +69,11 @@ export async function onRequest({request,env}){
       return json({recommendations:recommendationsList,model,modelName,modelSelection,...(fallbackReason?{fallbackReason}:{})});
     }
     return error('API route not found.',404);
-  }catch(cause){console.error('Pages API error:',route,cause);return error('Внутренняя ошибка сервера.',500);}
+  }catch(cause){
+    console.error('Worker API error:',route,cause);
+    const message=String(cause?.message||cause);
+    if(/no such table|no such column|SQLITE_ERROR/i.test(message))return error('Схема D1 не установлена или устарела. Примените migrations/0001_initial.sql к remote базе.',503);
+    if(/UNIQUE constraint failed:\s*users\.email/i.test(message))return error('Этот e-mail уже зарегистрирован.',409);
+    return error('Внутренняя ошибка сервера.',500);
+  }
 }

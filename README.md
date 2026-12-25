@@ -59,7 +59,7 @@ Kitsune — небольшое веб-приложение на русском �
 
 Для локального preview создайте `.dev.vars` по примеру `.dev.vars.example` и примените схему к локальной D1 базе командой `npx wrangler d1 migrations apply kitsune-db --local`. Затем `npm run dev` запустит Worker и локальные Static Assets. В Cloudflare Build задайте build command `npm run build`; Deploy command — `npm run deploy`. Привязка D1 и assets задаётся в `wrangler.toml`.
 
-Проверка production Worker: откройте `/api/health` на домене приложения. Ответ `{"ok":true,"service":"kitsune-worker","database":"connected"}` подтверждает маршрутизацию Worker и доступ к D1. Если открывается HTML-страница или 404, опубликована не Worker-конфигурация; если возвращается ошибка D1, примените миграции к remote базе и проверьте binding `DATABASE`.
+Проверка production Worker: откройте `/api/health` на домене приложения. Ответ с `"schema":"ready"` подтверждает маршрутизацию Worker, доступ к D1 и наличие таблиц. Если указаны `missingTables`, примените миграцию к remote базе. Если открывается HTML-страница или 404, опубликована не Worker-конфигурация.
 
 Таблица миграций находится в `migrations/0001_initial.sql`. Текущие аккаунты и содержимое локального `kitsune.db` автоматически в D1 не переносятся; это отдельная операция импорта, если нужно сохранить существующие данные.
 
