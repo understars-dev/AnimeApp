@@ -24,9 +24,9 @@ export async function onRequest({request,env}){
   if(!db)return error('Не настроено подключение D1: требуется binding DATABASE.',503);
   try{
     if(route==='/api/health'&&method==='GET'){
-      const {results=[]}=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','recipe_likes','favorite_anime','user_recipes')").all();
-      const found=new Set(results.map(row=>row.name)),required=['users','sessions','recipe_likes','favorite_anime','user_recipes'],missing=required.filter(name=>!found.has(name));
-      if(missing.length)return json({ok:false,service:'kitsune-worker',database:'connected',error:'D1 migration is not applied.',missingTables:missing},503);
+      const schema={users:'id,name,email,password_hash,salt,created_at',sessions:'token_hash,user_id,expires_at',recipe_likes:'recipe_id,user_id,created_at',favorite_anime:'user_id,anime_id,position',user_recipes:'id,user_id,name,time,description,ingredients,steps,image,created_at'},missing=[];
+      for(const [table,columns] of Object.entries(schema)){try{await db.prepare(`SELECT ${columns} FROM ${table} LIMIT 0`).all();}catch{missing.push(table);}}
+      if(missing.length)return json({ok:false,service:'kitsune-worker',database:'connected',error:'D1 migration is missing or outdated.',missingTables:missing},503);
       return json({ok:true,service:'kitsune-worker',database:'connected',schema:'ready'});
     }
     if(route==='/api/auth/register'&&method==='POST'){
@@ -70,10 +70,11 @@ export async function onRequest({request,env}){
     }
     return error('API route not found.',404);
   }catch(cause){
-    console.error('Worker API error:',route,cause);
+    const incidentId=crypto.randomUUID();
+    console.error('Worker API error',JSON.stringify({incidentId,route,method,cause:String(cause?.message||cause),stack:cause?.stack}));
     const message=String(cause?.message||cause);
     if(/no such table|no such column|SQLITE_ERROR/i.test(message))return error('Схема D1 не установлена или устарела. Примените migrations/0001_initial.sql к remote базе.',503);
     if(/UNIQUE constraint failed:\s*users\.email/i.test(message))return error('Этот e-mail уже зарегистрирован.',409);
-    return error('Внутренняя ошибка сервера.',500);
+    return error(`Внутренняя ошибка сервера. Код: ${incidentId}`,500);
   }
 }
