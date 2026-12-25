@@ -1,4 +1,4 @@
-name = "kitsune-anime-kitchen"
+name = "animeapp"
 main = "./worker.js"
 compatibility_date = "2026-12-08"
 
