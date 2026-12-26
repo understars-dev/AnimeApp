@@ -54,6 +54,13 @@
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
         </form>
         <p class="form-error rating-page-error" id="ratingPageError"></p>
+        <div class="rating-filter-bar">
+          <label class="rating-search">Поиск<input id="ratingSearch" type="search" placeholder="Название или жанр" /></label>
+          <label>Жанр<select id="ratingGenreFilter"><option value="">Все жанры</option></select></label>
+          <label>Оценка<select id="ratingScoreFilter"><option value="">Любая</option><option value="10">10</option><option value="9">9+</option><option value="8">8+</option><option value="7">7+</option><option value="6">6+</option><option value="5">5+</option></select></label>
+          <label>Сортировка<select id="ratingSort"><option value="score-desc">Оценка: выше сначала</option><option value="score-asc">Оценка: ниже сначала</option><option value="name-asc">Название: А—Я</option><option value="name-desc">Название: Я—А</option><option value="year-desc">Год: новые сначала</option><option value="views-desc">Просмотры: больше сначала</option></select></label>
+        </div>
+        <p class="rating-filter-summary" id="ratingFilterSummary"></p>
         <div class="rating-table-wrap">
           <table class="rating-table">
             <thead><tr><th>№</th><th>Аниме</th><th>Жанр</th><th>Оценка</th><th>Год</th><th>IMDb</th><th>Просмотры</th><th>Комментарий</th><th></th></tr></thead>
