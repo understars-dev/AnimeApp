@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Карточка аниме — Kitsune</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <header class="topbar"><a class="logo" href="index.html"><span>狐</span> kitsune</a><a class="back-link" id="ratingBackLink" href="rating.html">← К рейтингу</a></header>
+    <main class="page anime-card-page">
+      <p class="eyebrow">КАРТОЧКА ИЗ ТВОЕГО РЕЙТИНГА</p>
+      <p class="form-error" id="animeCardError"></p>
+      <article class="anime-detail-card" id="animeDetailCard" hidden>
+        <div class="anime-detail-poster" id="animeDetailPoster"></div>
+        <div class="anime-detail-copy">
+          <div class="anime-detail-score" id="animeDetailScore"></div>
+          <h1 id="animeDetailName"></h1>
+          <p class="anime-detail-meta" id="animeDetailMeta"></p>
+          <p class="anime-detail-views" id="animeDetailViews"></p>
+          <section class="anime-detail-comment"><h2>Комментарий</h2><p id="animeDetailComment"></p></section>
+          <a class="anime-detail-imdb" id="animeDetailImdb" target="_blank" rel="noopener noreferrer" hidden>Открыть на IMDb ↗</a>
+        </div>
+      </article>
+    </main>
+    <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
+    <script src="anime-card.js"></script>
+  </body>
+</html>
