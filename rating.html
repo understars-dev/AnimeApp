@@ -43,6 +43,7 @@
           <div class="rating-form-grid">
             <label>Название аниме<input name="name" list="animeCatalog" maxlength="120" required placeholder="Например, Frieren" /></label>
             <datalist id="animeCatalog"></datalist>
+            <label>Ссылка на постер<input name="posterUrl" type="url" placeholder="https://…" /></label>
             <label>Жанр<input name="genre" maxlength="80" placeholder="Фэнтези, драма" /></label>
             <label>Оценка<select name="score" required><option value="10">10 · шедевр</option><option value="9">9 · отлично</option><option value="8">8 · очень хорошо</option><option value="7">7 · хорошо</option><option value="6">6 · неплохо</option><option value="5">5 · средне</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
             <label>Год<input name="year" maxlength="30" placeholder="2023 – 2024" /></label>
@@ -59,11 +60,12 @@
           <label>Жанр<select id="ratingGenreFilter"><option value="">Все жанры</option></select></label>
           <label>Оценка<select id="ratingScoreFilter"><option value="">Любая</option><option value="10">10</option><option value="9">9+</option><option value="8">8+</option><option value="7">7+</option><option value="6">6+</option><option value="5">5+</option></select></label>
           <label>Сортировка<select id="ratingSort"><option value="score-desc">Оценка: выше сначала</option><option value="score-asc">Оценка: ниже сначала</option><option value="name-asc">Название: А—Я</option><option value="name-desc">Название: Я—А</option><option value="year-desc">Год: новые сначала</option><option value="views-desc">Просмотры: больше сначала</option></select></label>
+          <div class="rating-column-picker"><button type="button" class="rating-secondary-button" id="ratingColumnsToggle" aria-expanded="false">Настроить поля</button><div class="rating-column-menu" id="ratingColumnMenu" hidden></div></div>
         </div>
         <p class="rating-filter-summary" id="ratingFilterSummary"></p>
         <div class="rating-table-wrap">
           <table class="rating-table">
-            <thead><tr><th>№</th><th>Аниме</th><th>Жанр</th><th>Оценка</th><th>Год</th><th>IMDb</th><th>Просмотры</th><th>Комментарий</th><th></th></tr></thead>
+            <thead><tr><th data-column="rank">№</th><th data-column="title">Аниме</th><th data-column="poster">Постер</th><th data-column="genre">Жанр</th><th data-column="score">Оценка</th><th data-column="year">Год</th><th data-column="imdb">IMDb</th><th data-column="views">Просмотры</th><th data-column="comment">Комментарий</th><th>Действия</th></tr></thead>
             <tbody id="ratingRows"><tr><td colspan="9" class="rating-empty">Загружаем твой рейтинг…</td></tr></tbody>
           </table>
         </div>
