@@ -61,7 +61,7 @@ Kitsune — небольшое веб-приложение на русском �
 
 Проверка production Worker: откройте `/api/health` на домене приложения. Ответ с `"schema":"ready"` подтверждает маршрутизацию Worker, доступ к D1 и наличие таблиц/колонок. Если указаны `missingTables`, примените миграцию к remote базе. Если открывается HTML-страница или 404, опубликована не Worker-конфигурация. Для ошибки регистрации скопируйте код инцидента и найдите его в Workers → Observability → Logs; Worker пишет туда исходную причину сбоя без показа деталей браузеру.
 
-Таблица миграций находится в `migrations/0001_initial.sql`. Текущие аккаунты и содержимое локального `kitsune.db` автоматически в D1 не переносятся; это отдельная операция импорта, если нужно сохранить существующие данные.
+Схема, каталог аниме и личные рейтинги находятся в `migrations/0001_initial.sql`, `migrations/0002_anime_catalog.sql` и `migrations/0003_anime_ratings.sql`. Endpoint `/api/anime` читает названия и жанры из D1; личные оценки принадлежат конкретному аккаунту. Примените новые миграции командой `npx wrangler d1 migrations apply kitsune-db --remote`, затем опубликуйте Worker. На странице «Мой рейтинг» можно загружать и выгружать XLSX; для этого браузер использует SheetJS Community Edition с официального CDN. Текущие аккаунты и содержимое локального `kitsune.db` автоматически в D1 не переносятся; это отдельная операция импорта, если нужно сохранить существующие данные.
 
 Официальные инструкции: [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Static Assets binding и `run_worker_first`](https://developers.cloudflare.com/workers/static-assets/binding/) и [D1 migrations](https://developers.cloudflare.com/d1/wrangler-commands/#migrations).
 

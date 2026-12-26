@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Мой рейтинг аниме — Kitsune</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="logo" href="index.html"><span>狐</span> kitsune</a>
+      <nav>
+        <a href="index.html">Тест</a>
+        <a href="kitchen.html">Японская кухня</a>
+        <a href="anime.html">Любимые аниме</a>
+        <a class="active" href="rating.html">Мой рейтинг</a>
+        <a href="profile.html">Профиль</a>
+      </nav>
+      <span class="header-note">личная коллекция ✦</span>
+    </header>
+    <main>
+      <section class="page rating-page">
+        <div class="section-heading">
+          <div><p class="eyebrow">ТВОЯ АНИМЕ-КОЛЛЕКЦИЯ</p><h1>Мой <i>рейтинг</i></h1></div>
+          <p>Собирай список просмотренного, ставь оценки и сохраняй впечатления. Он виден только в твоём профиле.</p>
+        </div>
+        <div class="rating-summary">
+          <div><span>В списке</span><b id="ratingCount">0</b></div>
+          <div><span>Средняя оценка</span><b id="ratingAverage">—</b></div>
+          <div class="rating-actions">
+            <label class="rating-upload-button" for="ratingImport">Загрузить XLSX</label>
+            <input id="ratingImport" type="file" accept=".xlsx,.xls" hidden />
+            <button type="button" class="rating-secondary-button" id="ratingExport">Выгрузить XLSX</button>
+            <button type="button" class="new-recipe-button" id="ratingAdd">+ Добавить аниме</button>
+          </div>
+        </div>
+        <form class="rating-form" id="ratingForm" hidden>
+          <div class="form-heading"><h2 id="ratingFormTitle">Новое аниме</h2><button type="button" id="ratingClose" aria-label="Закрыть">×</button></div>
+          <div class="rating-form-grid">
+            <label>Название аниме<input name="name" list="animeCatalog" maxlength="120" required placeholder="Например, Frieren" /></label>
+            <datalist id="animeCatalog"></datalist>
+            <label>Жанр<input name="genre" maxlength="80" placeholder="Фэнтези, драма" /></label>
+            <label>Оценка<select name="score" required><option value="10">10 · шедевр</option><option value="9">9 · отлично</option><option value="8">8 · очень хорошо</option><option value="7">7 · хорошо</option><option value="6">6 · неплохо</option><option value="5">5 · средне</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
+            <label>Год<input name="year" maxlength="30" placeholder="2023 – 2024" /></label>
+            <label>IMDb ссылка<input name="imdbUrl" type="url" placeholder="https://www.imdb.com/title/tt…" /></label>
+            <label>Сколько раз смотрел<input name="views" type="number" min="1" max="100000" value="1" required /></label>
+            <label class="rating-comment-field">Комментарий<textarea name="comment" maxlength="2000" rows="3" placeholder="Что запомнилось? За что такая оценка?"></textarea></label>
+          </div>
+          <p class="form-error" id="ratingError"></p>
+          <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
+        </form>
+        <p class="form-error rating-page-error" id="ratingPageError"></p>
+        <div class="rating-table-wrap">
+          <table class="rating-table">
+            <thead><tr><th>№</th><th>Аниме</th><th>Жанр</th><th>Оценка</th><th>Год</th><th>IMDb</th><th>Просмотры</th><th>Комментарий</th><th></th></tr></thead>
+            <tbody id="ratingRows"><tr><td colspan="9" class="rating-empty">Загружаем твой рейтинг…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="rating.js"></script>
+  </body>
+</html>
