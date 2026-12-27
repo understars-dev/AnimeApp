@@ -2942,16 +2942,11 @@ body {
   padding-top:20px;
   border-top:1px solid #eee8df
 }
-.anime-detail-comment h2 {
-  margin-bottom:10px;
-  font-size:17px;
-  letter-spacing:-.02em
-}
 .anime-detail-comment p {
   margin:0;
-  color:#45534c;
-  font-size:14px;
-  line-height:1.75;
+  color:var(--ink);
+  font:700 17px/1.75 Manrope,sans-serif;
+  letter-spacing:-.02em;
   white-space:pre-wrap;
   overflow-wrap:anywhere
 }
