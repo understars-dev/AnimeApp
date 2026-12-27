@@ -1,6 +1,6 @@
 :root {
   --ink:#23322f;
-  --cream:#f8fffa;
+  --cream:#d7efe7;
   --red:#ed6c5d;
   --orange:#78cbb5;
   --pink:#f7d8d5;
@@ -1050,7 +1050,7 @@ footer .logo {
   display:grid;
   place-items:center;
   padding:50px 24px;
-  background:linear-gradient(135deg,#f8fffa,#dcece5)
+  background:linear-gradient(135deg,#d7efe7,#dcece5)
 }
 .auth-card {
   width:min(100%,455px);
@@ -2100,7 +2100,7 @@ footer .logo {
   min-width:0;
   padding:11px 12px;
   border-radius:5px;
-  background:#f8fffa
+  background:#d7efe7
 }
 .similar-user-avatar {
   display:grid;
@@ -2445,7 +2445,7 @@ body {
   padding:17px 20px;
   border:1px solid #e9e2d6;
   border-radius:7px;
-  background:#f8fffa
+  background:#d7efe7
 }
 .rating-summary>div:not(.rating-actions) {
   display:flex;
@@ -2493,7 +2493,7 @@ body {
   padding:23px;
   border:1px solid #e9e2d6;
   border-radius:7px;
-  background:#f8fffa
+  background:#d7efe7
 }
 .rating-form[hidden] {
   display:none
@@ -2722,7 +2722,7 @@ body {
   align-items:end;
   margin:18px 0 8px;
   padding:14px;
-  background:#f8fffa;
+  background:#d7efe7;
   border:1px solid #e9e2d6;
   border-radius:6px
 }
