@@ -2790,6 +2790,10 @@ body {
 .rating-table td[data-column="score"],
 .rating-table th[data-column="views"],
 .rating-table td[data-column="views"],
+.rating-table th[data-column="rank"],
+.rating-table td[data-column="rank"],
+.rating-table th[data-column="poster"],
+.rating-table td[data-column="poster"],
 .rating-table th[data-column="actions"],
 .rating-table td[data-column="actions"] {
   text-align:center

@@ -1,6 +1,64 @@
-const params=new URLSearchParams(location.search),id=params.get('id'),share=params.get('share'),watchlist=params.has('watchlist'),error=document.querySelector('#animeCardError'),card=document.querySelector('#animeDetailCard');
-const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const backLink=document.querySelector('#ratingBackLink');backLink.href=share?`rating.html?share=${encodeURIComponent(share)}`:watchlist?'watchlist.html':'rating.html';if(watchlist)backLink.textContent='← К списку';
-function render(rating){document.title=`${rating.name} — Kitsune`;const imdbTitle=document.querySelector('#animeDetailName'),plainTitle=document.querySelector('#animeDetailNameText');plainTitle.textContent=rating.name;if(rating.imdbUrl){imdbTitle.textContent=rating.name;imdbTitle.href=rating.imdbUrl;imdbTitle.hidden=false;plainTitle.hidden=true;}else{imdbTitle.hidden=true;plainTitle.hidden=false;}document.querySelector('#animeDetailScore').textContent=`Оценка ${rating.score} / 10`;document.querySelector('#animeDetailMeta').textContent=[rating.genre,rating.year].filter(Boolean).join(' · ')||'Жанр и год не указаны';document.querySelector('#animeDetailComment').textContent=rating.comment||'Комментария пока нет.';const poster=document.querySelector('#animeDetailPoster');if(rating.posterUrl){const image=document.createElement('img');image.src=rating.posterUrl;image.alt=`Постер ${rating.name}`;image.addEventListener('error',()=>{poster.textContent='Постер недоступен';});poster.replaceChildren(image);}else poster.textContent='Постера нет';card.hidden=false;}
-async function load(){try{const response=share?await fetch(`/api/shared-ratings/${encodeURIComponent(share)}`):await fetch(watchlist?`/api/watchlist/${encodeURIComponent(id||'')}`:`/api/anime-ratings/${encodeURIComponent(id||'')}`);const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось открыть карточку.');const rating=share?data.ratings.find(item=>item.id===id):data.rating;if(!rating)throw new Error('Аниме не найдено в списке.');if(watchlist)document.querySelector('.anime-card-page .eyebrow').textContent='ИЗ СПИСКА «ПОСМОТРЕТЬ ПОЗЖЕ»';render(rating);}catch(exception){error.textContent=exception.message||'Не удалось открыть карточку.';}}
+const params = new URLSearchParams(location.search), id = params.get('id'), share = params.get('share'), watchlist = params.has('watchlist'), error = document.querySelector('#animeCardError'), card = document.querySelector('#animeDetailCard');
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[char]));
+const backLink = document.querySelector('#ratingBackLink');
+backLink.href = share ? `rating.html?share=${encodeURIComponent(share)}` : watchlist ? 'watchlist.html' : 'rating.html';
+if (watchlist)
+    backLink.textContent = '← К списку';
+function render(rating) {
+    document.title = `${rating.name} — Kitsune`;
+    const imdbTitle = document.querySelector('#animeDetailName'), plainTitle = document.querySelector('#animeDetailNameText');
+    plainTitle.textContent = rating.name;
+    if (rating.imdbUrl) {
+        imdbTitle.textContent = rating.name;
+        imdbTitle.href = rating.imdbUrl;
+        imdbTitle.hidden = false;
+        plainTitle.hidden = true;
+    }
+    else {
+        imdbTitle.hidden = true;
+        plainTitle.hidden = false;
+    }
+    document.querySelector('#animeDetailScore').textContent = String(rating.score);
+    document.querySelector('#animeDetailMeta').textContent = [
+        rating.genre,
+        rating.year
+    ].filter(Boolean).join(' · ') || 'Жанр и год не указаны';
+    document.querySelector('#animeDetailComment').textContent = rating.comment || 'Комментария пока нет.';
+    const poster = document.querySelector('#animeDetailPoster');
+    if (rating.posterUrl) {
+        const image = document.createElement('img');
+        image.src = rating.posterUrl;
+        image.alt = `Постер ${rating.name}`;
+        image.addEventListener('error', () => {
+            poster.textContent = 'Постер недоступен';
+        });
+        poster.replaceChildren(image);
+    }
+    else
+        poster.textContent = 'Постера нет';
+    card.hidden = false;
+}
+async function load() {
+    try {
+        const response = share ? await fetch(`/api/shared-ratings/${encodeURIComponent(share)}`) : await fetch(watchlist ? `/api/watchlist/${encodeURIComponent(id || '')}` : `/api/anime-ratings/${encodeURIComponent(id || '')}`);
+        const data = await response.json();
+        if (!response.ok)
+            throw new Error(data.error || 'Не удалось открыть карточку.');
+        const rating = share ? data.ratings.find(item => item.id === id) : data.rating;
+        if (!rating)
+            throw new Error('Аниме не найдено в списке.');
+        if (watchlist)
+            document.querySelector('.anime-card-page .eyebrow').textContent = 'ИЗ СПИСКА «ПОСМОТРЕТЬ ПОЗЖЕ»';
+        render(rating);
+    }
+    catch (exception) {
+        error.textContent = exception.message || 'Не удалось открыть карточку.';
+    }
+}
 load();

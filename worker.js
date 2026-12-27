@@ -1,11 +1,13 @@
 import { onRequest as handleApi } from './functions/api/[[path]].js';
-
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      return handleApi({ request, env });
+    async fetch(request, env) {
+        const url = new URL(request.url);
+        if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+            return handleApi({
+                request,
+                env
+            });
+        }
+        return env.ASSETS.fetch(request);
     }
-    return env.ASSETS.fetch(request);
-  }
 };
