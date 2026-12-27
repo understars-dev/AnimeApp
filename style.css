@@ -2783,6 +2783,7 @@ body {
   }
 
 }
+.anime-picked-heading .rating-secondary-button{white-space:nowrap}
 .rating-column-picker {
   position:relative
 }
@@ -2937,7 +2938,7 @@ body {
   min-height:360px;
   overflow:hidden;
   border-radius:6px;
-  background:#f5ece3;
+  background:#fff;
   color:#8a958f;
   font-size:13px
 }
