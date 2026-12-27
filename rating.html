@@ -32,6 +32,7 @@
           <div><span>В списке</span><b id="ratingCount">0</b></div>
           <div><span>Средняя оценка</span><b id="ratingAverage">—</b></div>
           <div class="rating-actions">
+            <button type="button" class="rating-secondary-button rating-filter-toggle" id="ratingFiltersToggle" aria-expanded="false" aria-controls="ratingFilterBar">Фильтры</button>
             <button type="button" class="rating-secondary-button" id="ratingShareCopy" hidden>Копировать ссылку</button>
             <button type="button" class="rating-secondary-button" id="ratingShareRevoke" hidden>Отозвать ссылку</button>
             <label class="rating-upload-button" for="ratingImport">Загрузить XLSX</label>
@@ -57,7 +58,6 @@
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
         </form>
         <p class="form-error rating-page-error" id="ratingPageError"></p>
-        <button type="button" class="rating-secondary-button rating-filter-toggle" id="ratingFiltersToggle" aria-expanded="false" aria-controls="ratingFilterBar">Фильтры</button>
         <div class="rating-filter-bar" id="ratingFilterBar" hidden>
           <label class="rating-search">Поиск<input id="ratingSearch" type="search" placeholder="Название или жанр" /></label>
           <label>Жанр<select id="ratingGenreFilter"><option value="">Все жанры</option></select></label>

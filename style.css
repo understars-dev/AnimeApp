@@ -2738,7 +2738,7 @@ body {
   display:none
 }
 .rating-filter-toggle {
-  margin:16px 0 0
+  margin:0
 }
 .rating-filter-bar label {
   display:flex;
