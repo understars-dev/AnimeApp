@@ -2636,12 +2636,11 @@ body {
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:
     "poster poster"
-    "title genre"
-    "score year"
-    "imdb views"
+    "title title"
+    "score views"
     "comment comment"
     "actions actions";
-  grid-template-rows:250px 58px 40px 32px minmax(48px,1fr) 40px;
+  grid-template-rows:250px 82px 40px minmax(48px,1fr) 40px;
   min-height:520px;
   align-content:start;
   padding:10px;
@@ -2690,22 +2689,25 @@ body {
   -webkit-box-orient:vertical;
   -webkit-line-clamp:2
 }
-.rating-table-wrap[data-view="grid"] .rating-table td[data-column="genre"] {
-  grid-area:genre;
-  align-self:center;
-  text-align:right
+.rating-title-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  margin-top:4px;
+  color:#65736c;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.35
+}
+.rating-title-meta span:not([hidden])+span:not([hidden])::before {
+  content:"· ";
+  color:#91a198
+}
+.rating-title-meta span[hidden] {
+  display:none!important
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="score"] {
   grid-area:score;
-  align-self:center
-}
-.rating-table-wrap[data-view="grid"] .rating-table td[data-column="year"] {
-  grid-area:year;
-  align-self:center;
-  text-align:right
-}
-.rating-table-wrap[data-view="grid"] .rating-table td[data-column="imdb"] {
-  grid-area:imdb;
   align-self:center
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="views"] {
@@ -2766,7 +2768,7 @@ body {
   border-bottom:1px solid #e7dfd4;
   background:#e1f3eb;
   color:#69766f;
-  font-size:10px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:.03em
 }
@@ -2827,7 +2829,10 @@ body {
 .rating-row-actions {
   white-space:nowrap
 }
-.rating-row-actions button {
+.rating-row-actions button,.rating-row-actions .rating-imdb-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   margin-right:5px;
   padding:6px 8px;
   border:0;
@@ -2835,9 +2840,10 @@ body {
   background:#f5ece3;
   color:#59665f;
   font:700 10px Manrope,sans-serif;
-  cursor:pointer
+  cursor:pointer;
+  text-decoration:none
 }
-.rating-row-actions button:hover {
+.rating-row-actions button:hover,.rating-row-actions .rating-imdb-button:hover {
   background:#f2d8d2;
   color:#a6483e
 }
