@@ -2739,6 +2739,11 @@ body {
 .rating-table-wrap[data-view="compact"] .rating-comment-cell {
   max-width:130px
 }
+@media(max-width:800px) {
+  .rating-table th {
+    top:65px
+  }
+}
 .rating-table {
   width:100%;
   min-width:950px;
@@ -2746,6 +2751,9 @@ body {
   text-align:left
 }
 .rating-table th {
+  position:sticky;
+  top:82px;
+  z-index:6;
   padding:13px 10px;
   border-bottom:1px solid #e7dfd4;
   background:#e1f3eb;
@@ -2759,7 +2767,7 @@ body {
   padding-left:18px
 }
 .rating-table td {
-  padding:5px 5px;
+  padding:5px 10px;
   border-bottom:1px solid #f0ece5;
   color:#4b5953;
   font-size:15px;
