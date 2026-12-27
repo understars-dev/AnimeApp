@@ -424,9 +424,9 @@ h1 i,h2 i {
   align-items:end;
   margin-bottom:40px
 }
-.section-heading h2 {
-  font-size:clamp(38px,4vw,60px);
-  line-height:1;
+.section-heading h1,.section-heading h2 {
+  font-size:clamp(30px,3.2vw,44px);
+  line-height:1.08;
   margin:0
 }
 .section-heading>p {
@@ -1501,8 +1501,7 @@ footer .logo {
   background:#fffdf8
 }
 .anime-page .section-heading h1 {
-  font-size:clamp(42px,5vw,68px);
-  margin:0
+  font-size:clamp(30px,3.2vw,44px)
 }
 .anime-selection-bar {
   position:sticky;
@@ -2588,11 +2587,9 @@ body {
 }
 .rating-table-wrap {
   overflow-x:auto;
-  resize:both;
+  resize:horizontal;
   min-width:320px;
   max-width:100%;
-  min-height:200px;
-  max-height:75vh;
   scrollbar-width:none;
   border:1px solid #e9e2d6;
   border-radius:7px;
