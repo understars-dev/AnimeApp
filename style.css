@@ -3208,7 +3208,7 @@ body {
   border-top:1px solid #b08888
 }
 .anime-detail-comment p {
-  margin:0;
+  padding-top: 10px;
   color:#1a1a1a;
   font:700 17px/1.75 Manrope,sans-serif;
   letter-spacing:-.02em;
