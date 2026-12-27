@@ -21,7 +21,7 @@
         <a href="profile.html">Профиль</a>
       </nav>
       <span class="header-note">личная коллекция ✦</span>
-    </header>
+    <button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language"></button></header>
     <main>
       <section class="page rating-page">
         <div class="section-heading">
@@ -47,6 +47,7 @@
           <div class="form-heading"><h2 id="ratingFormTitle">Новое аниме</h2><button type="button" id="ratingClose" aria-label="Закрыть">×</button></div>
           <div class="rating-form-grid">
             <label>Название аниме<input name="name" list="animeCatalog" maxlength="120" required placeholder="Например, Frieren" /></label>
+            <label id="ratingPositionField" hidden>Позиция в списке<input name="position" type="number" min="1" step="1" /></label>
             <datalist id="animeCatalog"></datalist>
             <label>Ссылка на постер<input name="posterUrl" type="url" placeholder="https://…" /></label>
             <label>Жанр<input name="genre" maxlength="80" placeholder="Фэнтези, драма" /></label>
@@ -78,5 +79,5 @@
     <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="rating.js"></script>
-  </body>
+  <script src="language.js"></script></body>
 </html>

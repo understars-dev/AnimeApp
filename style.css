@@ -39,6 +39,22 @@ body {
   backdrop-filter:blur(12px);
   z-index:9
 }
+.language-toggle {
+  flex:0 0 auto;
+  min-width:42px;
+  height:36px;
+  margin-left:auto;
+  padding:0 10px;
+  border:1px solid #b9d8cc;
+  border-radius:18px;
+  background:#e9f5ef;
+  color:#286e60;
+  font:800 12px Manrope,sans-serif;
+  cursor:pointer
+}
+.language-toggle:hover {
+  background:#d8eee4
+}
 .logo {
   font-family:"Playfair Display",serif;
   color:var(--ink);
@@ -2530,6 +2546,9 @@ body {
   color:#53615b;
   font-size:12px;
   font-weight:700
+}
+.rating-form-grid label[hidden] {
+  display:none
 }
 .rating-form-grid input,.rating-form-grid select,.rating-form-grid textarea {
   width:100%;
