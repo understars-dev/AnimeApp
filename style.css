@@ -2593,9 +2593,29 @@ body {
   max-width:100%;
   min-height:200px;
   max-height:75vh;
+  scrollbar-width:none;
   border:1px solid #e9e2d6;
   border-radius:7px;
   background:#fff
+}
+.rating-table-wrap::-webkit-scrollbar {
+  width:0;
+  height:0
+}
+.rating-table-wrap:hover,
+.rating-table-wrap:focus-within {
+  scrollbar-width:thin;
+  scrollbar-color:#91b8a9 transparent
+}
+.rating-table-wrap:hover::-webkit-scrollbar,
+.rating-table-wrap:focus-within::-webkit-scrollbar {
+  width:8px;
+  height:8px
+}
+.rating-table-wrap:hover::-webkit-scrollbar-thumb,
+.rating-table-wrap:focus-within::-webkit-scrollbar-thumb {
+  border-radius:8px;
+  background:#91b8a9
 }
 .rating-table-wrap[data-view="grid"] {
   overflow:auto;
