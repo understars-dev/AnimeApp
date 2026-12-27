@@ -2588,12 +2588,17 @@ body {
 }
 .rating-table-wrap {
   overflow-x:auto;
+  resize:both;
+  min-width:320px;
+  max-width:100%;
+  min-height:200px;
+  max-height:75vh;
   border:1px solid #e9e2d6;
   border-radius:7px;
   background:#fff
 }
 .rating-table-wrap[data-view="grid"] {
-  overflow:visible;
+  overflow:auto;
   border:0;
   background:transparent
 }
@@ -2682,6 +2687,10 @@ body {
   font-size:10px;
   font-weight:800;
   letter-spacing:.03em
+}
+.rating-table th:first-child,
+.rating-table td:first-child {
+  padding-left:18px
 }
 .rating-table td {
   padding:5px 5px;
