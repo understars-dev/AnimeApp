@@ -32,7 +32,6 @@
           <div><span>В списке</span><b id="ratingCount">0</b></div>
           <div><span>Средняя оценка</span><b id="ratingAverage">—</b></div>
           <div class="rating-actions">
-            <button type="button" class="rating-secondary-button" id="ratingShareToggle">Поделиться</button>
             <button type="button" class="rating-secondary-button" id="ratingShareCopy" hidden>Копировать ссылку</button>
             <button type="button" class="rating-secondary-button" id="ratingShareRevoke" hidden>Отозвать ссылку</button>
             <label class="rating-upload-button" for="ratingImport">Загрузить XLSX</label>
@@ -52,7 +51,7 @@
             <label>Год<input name="year" maxlength="30" placeholder="2023 – 2024" /></label>
             <label>IMDb ссылка<input name="imdbUrl" type="url" placeholder="https://www.imdb.com/title/tt…" /></label>
             <label>Сколько раз смотрел<input name="views" type="number" min="1" max="100000" value="1" required /></label>
-            <label class="rating-comment-field">Комментарий<textarea name="comment" maxlength="10000" rows="3" placeholder="Что запомнилось? За что такая оценка?"></textarea></label>
+            <label class="rating-comment-field">Комментарий<textarea name="comment" maxlength="10000" rows="10" placeholder="Что запомнилось? За что такая оценка?"></textarea></label>
           </div>
           <p class="form-error" id="ratingError"></p>
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
