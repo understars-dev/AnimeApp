@@ -2807,10 +2807,10 @@ body {
   color:var(--ink)!important
 }
 .rating-table-wrap[data-view="detailed"] .rating-title-cell {
-  min-width:180px
+  min-width:170px
 }
 .rating-table-wrap[data-view="compact"] .rating-title-cell {
-  min-width:180px
+  min-width:170px
 }
 .rating-score {
   display:inline-grid;
