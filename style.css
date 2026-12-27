@@ -2634,11 +2634,24 @@ body {
 .rating-table-wrap[data-view="grid"] .rating-table tr {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:
+    "poster poster"
+    "title genre"
+    "score year"
+    "imdb views"
+    "comment comment"
+    "actions actions";
+  grid-template-rows:250px 58px 40px 32px minmax(48px,1fr) 40px;
+  min-height:520px;
   align-content:start;
   padding:10px;
   border:1px solid #e6e9e3;
   border-radius:7px;
   background:#fff
+}
+.rating-table-wrap[data-view="grid"] .rating-table tr:not([data-rating-row]) {
+  display:block;
+  min-height:0
 }
 .rating-table-wrap[data-view="grid"] .rating-table td {
   display:block;
@@ -2650,7 +2663,7 @@ body {
   font-size:12px
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="poster"] {
-  grid-column:1/-1;
+  grid-area:poster;
   display:flex;
   justify-content:center;
   background:#fff;
@@ -2666,11 +2679,47 @@ body {
   object-fit:contain
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="title"] {
+  grid-area:title;
+  align-self:center;
+  overflow:hidden;
   font-size:14px
 }
-.rating-table-wrap[data-view="grid"] .rating-table td[data-column="comment"],
+.rating-table-wrap[data-view="grid"] .rating-title-link {
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="genre"] {
+  grid-area:genre;
+  align-self:center;
+  text-align:right
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="score"] {
+  grid-area:score;
+  align-self:center
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="year"] {
+  grid-area:year;
+  align-self:center;
+  text-align:right
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="imdb"] {
+  grid-area:imdb;
+  align-self:center
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="views"] {
+  grid-area:views;
+  align-self:center;
+  text-align:right
+}
+.rating-table-wrap[data-view="grid"] .rating-table td[data-column="comment"] {
+  grid-area:comment;
+  overflow:hidden
+}
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="actions"] {
-  grid-column:1/-1
+  grid-area:actions;
+  align-self:end
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="rank"] {
   display:none
@@ -2728,6 +2777,14 @@ body {
 .rating-title-cell {
   min-width:180px;
   color:var(--ink)!important
+}
+.rating-table-wrap[data-view="detailed"] .rating-title-cell {
+  min-width:140px;
+  max-width:190px
+}
+.rating-table-wrap[data-view="compact"] .rating-title-cell {
+  min-width:110px;
+  max-width:150px
 }
 .rating-score {
   display:inline-grid;
