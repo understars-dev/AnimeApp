@@ -2612,6 +2612,7 @@ body {
   grid-column:1/-1;
   display:flex;
   justify-content:center;
+  background:#fff;
   padding:0 0 8px
 }
 .rating-table-wrap[data-view="grid"] .rating-poster-thumb {
@@ -2620,6 +2621,7 @@ body {
   height:250px;
   border:0;
   border-radius:4px;
+  background:#fff;
   object-fit:contain
 }
 .rating-table-wrap[data-view="grid"] .rating-table td[data-column="title"] {
@@ -2636,6 +2638,9 @@ body {
 .rating-table-wrap[data-view="compact"] .rating-table td {
   padding:5px 7px;
   font-size:11px
+}
+.rating-table-wrap[data-view="compact"] .rating-table {
+  min-width:760px
 }
 .rating-table-wrap[data-view="compact"] .rating-poster-thumb {
   width:32px;
@@ -2664,7 +2669,8 @@ body {
   border-bottom:1px solid #f0ece5;
   color:#4b5953;
   font-size:15px;
-  vertical-align:top
+  text-align:left;
+  vertical-align:middle
 }
 .rating-table tbody tr:last-child td {
   border-bottom:0
