@@ -2591,6 +2591,8 @@ body {
   width:fit-content;
   min-width:320px;
   max-width:100%;
+  margin-right:auto;
+  margin-left:auto;
   scrollbar-width:none;
   border:1px solid #e9e2d6;
   border-radius:7px;
@@ -2618,6 +2620,8 @@ body {
 .rating-table-wrap[data-view="grid"] {
   overflow:auto;
   width:auto;
+  margin-right:0;
+  margin-left:0;
   border:0;
   background:transparent
 }
@@ -2800,12 +2804,10 @@ body {
   color:var(--ink)!important
 }
 .rating-table-wrap[data-view="detailed"] .rating-title-cell {
-  min-width:140px;
-  max-width:190px
+  min-width:220px
 }
 .rating-table-wrap[data-view="compact"] .rating-title-cell {
-  min-width:110px;
-  max-width:150px
+  min-width:180px
 }
 .rating-score {
   display:inline-grid;
