@@ -2445,7 +2445,7 @@ body {
   padding:17px 20px;
   border:1px solid #e9e2d6;
   border-radius:7px;
-  background:#d7efe7
+  background:rgba(241,248,244,.94)
 }
 .rating-summary>div:not(.rating-actions) {
   display:flex;
@@ -2554,6 +2554,14 @@ body {
   justify-content:flex-end;
   gap:9px;
   margin-top:12px
+}
+.rating-form-actions button {
+  width:150px;
+  min-height:52px;
+  margin:0;
+  padding:0 16px;
+  box-sizing:border-box;
+  font:700 14px Manrope,sans-serif
 }
 .rating-page-error {
   min-height:18px;
@@ -2722,9 +2730,15 @@ body {
   align-items:end;
   margin:18px 0 8px;
   padding:14px;
-  background:#d7efe7;
+  background:rgba(241,248,244,.94);
   border:1px solid #e9e2d6;
   border-radius:6px
+}
+.rating-filter-bar[hidden] {
+  display:none
+}
+.rating-filter-toggle {
+  margin:16px 0 0
 }
 .rating-filter-bar label {
   display:flex;

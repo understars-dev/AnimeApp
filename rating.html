@@ -57,7 +57,8 @@
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
         </form>
         <p class="form-error rating-page-error" id="ratingPageError"></p>
-        <div class="rating-filter-bar">
+        <button type="button" class="rating-secondary-button rating-filter-toggle" id="ratingFiltersToggle" aria-expanded="false" aria-controls="ratingFilterBar">Фильтры</button>
+        <div class="rating-filter-bar" id="ratingFilterBar" hidden>
           <label class="rating-search">Поиск<input id="ratingSearch" type="search" placeholder="Название или жанр" /></label>
           <label>Жанр<select id="ratingGenreFilter"><option value="">Все жанры</option></select></label>
           <label>Оценка<select id="ratingScoreFilter"><option value="">Любая</option><option value="10">10</option><option value="9">9+</option><option value="8">8+</option><option value="7">7+</option><option value="6">6+</option><option value="5">5+</option></select></label>

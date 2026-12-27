@@ -5,6 +5,8 @@ const columnLabels={rank:'Место',title:'Аниме',poster:'Постер',g
 let accountId='guest';try{accountId=JSON.parse(localStorage.getItem('kitsune-user-cache')||'null')?.id||'guest';}catch{}
 const columnStorageKey=`kitsune-rating-columns-${accountId}`;let visibleColumns={...columnDefaults};try{visibleColumns={...columnDefaults,...JSON.parse(localStorage.getItem(columnStorageKey)||'{}')};}catch{}
 const columnMenu=document.querySelector('#ratingColumnMenu'),columnToggle=document.querySelector('#ratingColumnsToggle');
+const filterBar=document.querySelector('#ratingFilterBar'),filtersToggle=document.querySelector('#ratingFiltersToggle');
+filtersToggle.addEventListener('click',()=>{filterBar.hidden=!filterBar.hidden;filtersToggle.setAttribute('aria-expanded',String(!filterBar.hidden));});
 const sharedToken=new URLSearchParams(location.search).get('share');let sharedView=Boolean(sharedToken);
 columnMenu.innerHTML=Object.entries(columnLabels).map(([key,label])=>`<label><input type="checkbox" data-column-choice="${key}" ${visibleColumns[key]?'checked':''}><span>${label}</span></label>`).join('');
 function applyColumnVisibility(){document.querySelectorAll('[data-column]').forEach(cell=>{cell.hidden=!visibleColumns[cell.dataset.column];});}
