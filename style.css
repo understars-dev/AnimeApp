@@ -2791,6 +2791,14 @@ body {
   text-align:left;
   vertical-align:middle
 }
+.rating-table th[data-column="score"],
+.rating-table td[data-column="score"],
+.rating-table th[data-column="views"],
+.rating-table td[data-column="views"],
+.rating-table th[data-column="actions"],
+.rating-table td[data-column="actions"] {
+  text-align:center
+}
 .rating-table tbody tr:last-child td {
   border-bottom:0
 }
@@ -2804,7 +2812,7 @@ body {
   color:var(--ink)!important
 }
 .rating-table-wrap[data-view="detailed"] .rating-title-cell {
-  min-width:220px
+  min-width:180px
 }
 .rating-table-wrap[data-view="compact"] .rating-title-cell {
   min-width:180px
@@ -3187,7 +3195,7 @@ body {
   letter-spacing:-.04em
 }
 .anime-detail-copy h1 a {
-  color:inherit;
+  color:#161515;
   text-decoration:none
 }
 .anime-detail-copy h1 a:hover {
@@ -3200,13 +3208,13 @@ body {
   font-size:14px
 }
 .anime-detail-comment {
-  margin:28px 0;
-  padding-top:20px;
-  border-top:1px solid #eee8df
+  margin:0px 0;
+  padding-top:0px;
+  border-top:1px solid #b08888
 }
 .anime-detail-comment p {
   margin:0;
-  color:var(--ink);
+  color:#1a1a1a;
   font:700 17px/1.75 Manrope,sans-serif;
   letter-spacing:-.02em;
   white-space:pre-wrap;
