@@ -34,6 +34,7 @@
           <div class="rating-actions">
             <button type="button" class="rating-secondary-button rating-filter-toggle" id="ratingFiltersToggle" aria-expanded="false" aria-controls="ratingFilterBar">Фильтры</button>
             <div class="rating-column-picker"><button type="button" class="rating-secondary-button" id="ratingColumnsToggle" aria-expanded="false">Настроить поля</button><div class="rating-column-menu" id="ratingColumnMenu" hidden></div></div>
+            <div class="rating-view-picker"><button type="button" class="rating-secondary-button" id="ratingViewToggle" aria-expanded="false" aria-controls="ratingViewMenu">Вид: подробный</button><div class="rating-view-menu" id="ratingViewMenu" hidden><button type="button" data-rating-view="detailed">Подробный</button><button type="button" data-rating-view="grid">Сетка</button><button type="button" data-rating-view="compact">Компактный</button></div></div>
             <button type="button" class="rating-secondary-button" id="ratingShareCopy" hidden>Копировать ссылку</button>
             <button type="button" class="rating-secondary-button" id="ratingShareRevoke" hidden>Отозвать ссылку</button>
             <label class="rating-upload-button" for="ratingImport">Загрузить XLSX</label>
@@ -66,7 +67,7 @@
           <label>Сортировка<select id="ratingSort"><option value="my-order">Мой порядок</option><option value="score-desc">Оценка: выше сначала</option><option value="score-asc">Оценка: ниже сначала</option><option value="name-asc">Название: А—Я</option><option value="name-desc">Название: Я—А</option><option value="year-desc">Год: новые сначала</option><option value="views-desc">Просмотры: больше сначала</option></select></label>
         </div>
         <p class="rating-filter-summary" id="ratingFilterSummary"></p>
-        <div class="rating-table-wrap">
+        <div class="rating-table-wrap" id="ratingTableWrap" data-view="detailed">
           <table class="rating-table">
             <thead><tr><th data-column="rank">№</th><th data-column="poster">Постер</th><th data-column="title">Аниме</th><th data-column="genre">Жанр</th><th data-column="score">Оценка</th><th data-column="year">Год</th><th data-column="imdb">IMDb</th><th data-column="views">Просмотры</th><th data-column="comment">Комментарий</th><th data-column="actions">Действия</th></tr></thead>
             <tbody id="ratingRows"><tr><td colspan="9" class="rating-empty">Загружаем твой рейтинг…</td></tr></tbody>
