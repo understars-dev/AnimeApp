@@ -2860,49 +2860,13 @@ body {
 .rating-actions[hidden] {
   display:none
 }
-.rating-share-panel {
-  margin:-12px 0 24px;
-  padding:14px 18px;
-  border:1px solid #e9e2d6;
-  border-radius:6px;
-  background:#fff8f5
-}
-.rating-share-panel[hidden] {
+.rating-actions [hidden] {
   display:none
-}
-.rating-share-panel p {
-  margin:0 0 8px;
-  color:#65716b;
-  font-size:12px
-}
-.rating-share-panel>div {
-  display:flex;
-  gap:8px
-}
-.rating-share-panel input {
-  flex:1;
-  min-width:0;
-  height:40px;
-  padding:0 10px;
-  border:1px solid #dfd6cb;
-  border-radius:4px;
-  background:#fffdf8;
-  color:var(--ink);
-  font:500 12px Manrope,sans-serif
 }
 .rating-readonly .rating-row-actions {
   display:none
 }
 @media(max-width:600px) {
-  .rating-share-panel>div
-  {
-    align-items:stretch;
-    flex-direction:column
-  }
-  .rating-share-panel .rating-secondary-button
-  {
-    width:100%
-  }
 
 }
 .rating-title-link {
@@ -3106,7 +3070,7 @@ body {
   background:#eff9f4;
   color:#286e60
 }
-.rating-row-actions button,.rating-share-panel {
+.rating-row-actions button {
   background:#eef7f2
 }
 .rating-draggable-row.is-drop-target td {

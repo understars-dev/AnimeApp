@@ -33,13 +33,14 @@
           <div><span>Средняя оценка</span><b id="ratingAverage">—</b></div>
           <div class="rating-actions">
             <button type="button" class="rating-secondary-button" id="ratingShareToggle">Поделиться</button>
+            <button type="button" class="rating-secondary-button" id="ratingShareCopy" hidden>Копировать ссылку</button>
+            <button type="button" class="rating-secondary-button" id="ratingShareRevoke" hidden>Отозвать ссылку</button>
             <label class="rating-upload-button" for="ratingImport">Загрузить XLSX</label>
             <input id="ratingImport" type="file" accept=".xlsx,.xls" hidden />
             <button type="button" class="rating-secondary-button" id="ratingExport">Выгрузить XLSX</button>
             <button type="button" class="new-recipe-button" id="ratingAdd">+ Добавить аниме</button>
           </div>
         </div>
-        <div class="rating-share-panel" id="ratingSharePanel" hidden><p id="ratingShareMessage">Ссылка для просмотра твоего рейтинга</p><div><input id="ratingShareLink" readonly aria-label="Ссылка на рейтинг" /><button type="button" class="rating-secondary-button" id="ratingShareCopy">Копировать</button><button type="button" class="rating-secondary-button" id="ratingShareRevoke">Отозвать ссылку</button></div></div>
         <form class="rating-form" id="ratingForm" hidden>
           <div class="form-heading"><h2 id="ratingFormTitle">Новое аниме</h2><button type="button" id="ratingClose" aria-label="Закрыть">×</button></div>
           <div class="rating-form-grid">
