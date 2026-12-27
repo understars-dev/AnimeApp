@@ -2739,21 +2739,29 @@ body {
 .rating-table-wrap[data-view="compact"] .rating-comment-cell {
   max-width:130px
 }
-@media(max-width:800px) {
-  .rating-table th {
-    top:65px
-  }
-}
 .rating-table {
   width:100%;
   min-width:950px;
   border-collapse:collapse;
   text-align:left
 }
+.rating-floating-header {
+  position:fixed;
+  z-index:8;
+  display:none;
+  overflow:hidden;
+  pointer-events:none;
+  background:#e1f3eb;
+  border:1px solid #e7dfd4;
+  border-radius:7px 7px 0 0
+}
+.rating-floating-header.is-visible {
+  display:block
+}
+.rating-floating-header .rating-table {
+  transform-origin:top left
+}
 .rating-table th {
-  position:sticky;
-  top:82px;
-  z-index:6;
   padding:13px 10px;
   border-bottom:1px solid #e7dfd4;
   background:#e1f3eb;
