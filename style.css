@@ -2579,7 +2579,7 @@ body {
   letter-spacing:.03em
 }
 .rating-table td {
-  padding:5px 5px;
+  padding:10px 10px;
   border-bottom:1px solid #f0ece5;
   color:#4b5953;
   font-size:15px;
@@ -2847,11 +2847,7 @@ body {
   cursor:grabbing
 }
 .rating-drag-handle {
-  display:inline-block;
-  margin-right:6px;
-  color:#a6ada8;
-  font-size:15px;
-  cursor:grab
+  display:none
 }
 .rating-draggable-row.is-dragging {
   opacity:.42
