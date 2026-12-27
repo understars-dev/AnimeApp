@@ -2588,6 +2588,7 @@ body {
 .rating-table-wrap {
   overflow-x:auto;
   resize:horizontal;
+  width:fit-content;
   min-width:320px;
   max-width:100%;
   scrollbar-width:none;
@@ -2616,11 +2617,13 @@ body {
 }
 .rating-table-wrap[data-view="grid"] {
   overflow:auto;
+  width:auto;
   border:0;
   background:transparent
 }
 .rating-table-wrap[data-view="grid"] .rating-table {
   display:block;
+  width:100%;
   min-width:0
 }
 .rating-table-wrap[data-view="grid"] .rating-table thead {
@@ -2732,7 +2735,7 @@ body {
   font-size:11px
 }
 .rating-table-wrap[data-view="compact"] .rating-table {
-  min-width:760px
+  min-width:0
 }
 .rating-table-wrap[data-view="compact"] .rating-poster-thumb {
   width:32px;
@@ -2742,8 +2745,8 @@ body {
   max-width:130px
 }
 .rating-table {
-  width:100%;
-  min-width:950px;
+  width:max-content;
+  min-width:0;
   border-collapse:collapse;
   text-align:left
 }
