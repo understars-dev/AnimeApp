@@ -75,6 +75,13 @@ nav {
   gap:34px;
   margin-left:70px
 }
+.topbar nav {
+  position:absolute;
+  top:50%;
+  left:50%;
+  margin:0;
+  transform:translate(-50%,-50%)
+}
 nav a {
   font-size:13px;
   text-decoration:none;
