@@ -2451,6 +2451,7 @@ body {
   display:flex;
   align-items:center;
   width:max-content;
+  margin-inline:auto;
   padding:17px 20px;
   border:1px solid #e9e2d6;
   border-radius:7px;
