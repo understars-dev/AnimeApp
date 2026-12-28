@@ -2460,7 +2460,7 @@ body {
 .rating-summary>div:not(.rating-actions) {
   display:flex;
   flex-direction:column;
-  min-width:100px
+  padding-right:10px
 }
 .rating-summary span {
   font-size:11px;

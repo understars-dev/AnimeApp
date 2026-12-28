@@ -1,14 +1,7 @@
 const form = document.querySelector('#ratingForm'), rows = document.querySelector('#ratingRows'), pageError = document.querySelector('#ratingPageError'), formError = document.querySelector('#ratingError'), fileInput = document.querySelector('#ratingImport'), searchInput = document.querySelector('#ratingSearch'), genreFilter = document.querySelector('#ratingGenreFilter'), scoreFilter = document.querySelector('#ratingScoreFilter'), sortSelect = document.querySelector('#ratingSort'), filterSummary = document.querySelector('#ratingFilterSummary');
 let ratings = [], editingId = null, shareUrl = '';
-const isWatchlist = location.pathname.endsWith('/watchlist.html') || location.pathname.endsWith('watchlist.html'), ratingApi = isWatchlist ? '/api/watchlist' : '/api/anime-ratings';
-if (isWatchlist) {
-    const appFetch = window.fetch.bind(window);
-    window.fetch = (input, options) => {
-        if (typeof input === 'string' && input.startsWith('/api/anime-ratings') && !input.startsWith('/api/anime-ratings/share'))
-            input = input.replace('/api/anime-ratings', '/api/watchlist');
-        return appFetch(input, options);
-    };
-}
+const isWatchlist = document.body.dataset.page === 'watchlist';
+const ratingApi = isWatchlist ? '/api/watchlist' : '/api/anime-ratings';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -433,7 +426,7 @@ form.addEventListener('submit', async (event) => {
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
-        const requestedPosition = Number(form.elements.position.value), response = await fetch(editingId ? `/api/anime-ratings/${encodeURIComponent(editingId)}` : '/api/anime-ratings', {
+        const requestedPosition = Number(form.elements.position.value), response = await fetch(editingId ? `${ratingApi}/${encodeURIComponent(editingId)}` : ratingApi, {
             method: editingId ? 'PUT' : 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -451,7 +444,7 @@ form.addEventListener('submit', async (event) => {
                 ...ratings
             ].sort((a, b) => a.position - b.position), from = ordered.findIndex(item => item.id === editingId), [moved] = ordered.splice(from, 1);
             ordered.splice(Math.max(0, Math.min(ordered.length, requestedPosition - 1)), 0, moved);
-            const orderResponse = await fetch('/api/anime-ratings/order', {
+            const orderResponse = await fetch(`${ratingApi}/order`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
@@ -481,7 +474,7 @@ async function removeRating(id) {
     if (!window.confirm('Удалить эту запись из рейтинга?'))
         return;
     try {
-        const response = await fetch(`/api/anime-ratings/${encodeURIComponent(id)}`, {
+        const response = await fetch(`${ratingApi}/${encodeURIComponent(id)}`, {
             method: 'DELETE'
         });
         const data = await response.json();
@@ -648,7 +641,7 @@ async function importXlsx(file) {
     button.textContent = `Загружаем ${imported.length}…`;
     button.classList.add('is-loading');
     try {
-        const response = await fetch('/api/anime-ratings/import', {
+        const response = await fetch(`${ratingApi}/import`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
