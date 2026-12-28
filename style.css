@@ -104,7 +104,7 @@ nav a.active,nav a:hover {
   margin-left:7px
 }
 .page {
-  padding:88px clamp(24px,8vw,132px)
+  padding:20px clamp(24px,8vw,132px)
 }
 .quiz-page {
   min-height:650px;
@@ -2450,8 +2450,7 @@ body {
 .rating-summary {
   display:flex;
   align-items:center;
-  gap:22px;
-  margin:-8px 0 24px;
+  width:max-content;
   padding:17px 20px;
   border:1px solid #e9e2d6;
   border-radius:7px;
@@ -2460,8 +2459,7 @@ body {
 .rating-summary>div:not(.rating-actions) {
   display:flex;
   flex-direction:column;
-  gap:2px;
-  min-width:110px
+  min-width:100px
 }
 .rating-summary span {
   font-size:11px;
