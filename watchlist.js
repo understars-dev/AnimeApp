@@ -413,6 +413,20 @@ function formData() {
         comment: form.elements.comment.value.trim()
     };
 }
+function validateForm() {
+    const invalidField = [...form.elements].find(field =>
+        field.willValidate && !field.closest('[hidden]') && !field.checkValidity()
+    );
+    if (!invalidField) return true;
+
+    const label = invalidField.closest('label')?.firstChild?.textContent?.trim() || 'поле';
+    formError.textContent = invalidField.validity.valueMissing
+        ? `Заполни обязательное поле «${label}».`
+        : `Проверь значение поля «${label}».`;
+    invalidField.focus();
+    invalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+}
 document.querySelector('#ratingAdd').addEventListener('click', () => openForm());
 document.querySelector('#ratingClose').addEventListener('click', closeForm);
 document.querySelector('#ratingCancel').addEventListener('click', closeForm);
@@ -420,9 +434,14 @@ searchInput.addEventListener('input', refreshFilteredView);
 genreFilter.addEventListener('change', refreshFilteredView);
 scoreFilter.addEventListener('change', refreshFilteredView);
 sortSelect.addEventListener('change', refreshFilteredView);
+form.noValidate = true;
+form.addEventListener('input', () => {
+    formError.textContent = '';
+});
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     formError.textContent = '';
+    if (!validateForm()) return;
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
