@@ -671,10 +671,6 @@ fileInput.addEventListener('change', async () => {
         pageError.textContent = exception.message || 'Не удалось прочитать XLSX.';
     }
 });
-fetch('/api/anime').then(response => response.ok ? response.json() : null).then(data => {
-    if (data?.anime)
-        document.querySelector('#animeCatalog').innerHTML = data.anime.map(item => `<option value="${escapeHtml(item.name)}"></option>`).join('');
-}).catch(() => { });
 load();
 if (!sharedView)
     loadShareState();

@@ -22,6 +22,8 @@ const files = [
     'rating.js',
     'watchlist.js',
     'anime-card.js',
+    'imdb-search.js',
+    'imdb-animation-titles.json',
     'language.js'
 ];
 if (path.dirname(path.resolve(dist)) !== path.resolve(root))
