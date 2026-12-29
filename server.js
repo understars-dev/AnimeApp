@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { migrateUsernames, normalizeUsername } = require('./local-usernames');
+const publicAssets = new Set(require('./public-assets'));
 const root = __dirname;
 function loadEnvFile() {
     try {
@@ -334,7 +336,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS favorite_anime (
   FOREIGN KEY(user_id) REFERENCES users(id)
 )`);
 db.exec(`CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, username TEXT,
   password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 ); CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL,
@@ -351,6 +353,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY(user_id) REFERENCES users(id)
 )`);
+migrateUsernames(db);
 const type = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -388,7 +391,7 @@ function userFromSession(request) {
     const token = cookies(request).kitsune_session;
     if (!token)
         return null;
-    return db.prepare('SELECT users.id, users.name, users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token=? AND sessions.expires_at>?').get(token, Date.now()) || null;
+    return db.prepare('SELECT users.id, users.name, users.username FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token=? AND sessions.expires_at>?').get(token, Date.now()) || null;
 }
 function hashPassword(password, salt) {
     return crypto.scryptSync(password, salt, 64).toString('hex');
@@ -400,29 +403,28 @@ const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
     if (url.pathname === '/api/auth/register' && request.method === 'POST') {
         try {
-            const { name, email, password } = await body(request);
-            if (!name || !email || !password || password.length < 6)
+            const { username, password } = await body(request);
+            if (typeof username !== 'string' || !username.trim() || username.trim().length > 30 || typeof password !== 'string' || password.length < 8)
                 return sendJson(response, 400, {
-                    error: 'Заполните имя, e-mail и пароль от 6 символов.'
+                    error: 'Укажите имя аккаунта (до 30 символов) и пароль не короче 8 символов.'
                 });
-            const normalized = email.trim().toLowerCase();
-            if (db.prepare('SELECT 1 FROM users WHERE email=?').get(normalized))
+            const name = username.trim(), normalizedUsername = normalizeUsername(name);
+            if (db.prepare('SELECT 1 FROM users WHERE username=? OR email=?').get(normalizedUsername, normalizedUsername))
                 return sendJson(response, 409, {
-                    error: 'Этот e-mail уже зарегистрирован.'
+                    error: 'Это имя аккаунта уже занято.'
                 });
             const id = crypto.randomUUID(), salt = crypto.randomBytes(16).toString('hex'), token = crypto.randomBytes(32).toString('hex');
-            db.prepare('INSERT INTO users (id,name,email,password_hash,salt) VALUES (?,?,?,?,?)').run(id, name.trim(), normalized, hashPassword(password, salt), salt);
+            const internalEmail = `${id}@accounts.kitsune.invalid`;
+            db.prepare('INSERT INTO users (id,name,email,username,password_hash,salt) VALUES (?,?,?,?,?,?)').run(id, name, internalEmail, normalizedUsername, hashPassword(password, salt), salt);
             db.prepare('INSERT INTO sessions (token,user_id,expires_at) VALUES (?,?,?)').run(token, id, Date.now() + 1000 * 60 * 60 * 24 * 30);
             response.setHeader('Set-Cookie', sessionCookie(token));
             return sendJson(response, 201, {
-                user: {
-                    id,
-                    name: name.trim(),
-                    email: normalized
-                }
+                user: { id, name, username: normalizedUsername }
             });
         }
-        catch {
+        catch (error) {
+            if (/UNIQUE constraint failed: users\.username/i.test(error.message))
+                return sendJson(response, 409, { error: 'Это имя аккаунта уже занято.' });
             return sendJson(response, 400, {
                 error: 'Не удалось создать аккаунт.'
             });
@@ -430,25 +432,28 @@ const server = http.createServer(async (request, response) => {
     }
     if (url.pathname === '/api/auth/login' && request.method === 'POST') {
         try {
-            const { email, password } = await body(request), user = db.prepare('SELECT * FROM users WHERE email=?').get((email || '').trim().toLowerCase());
-            if (!user || !crypto.timingSafeEqual(Buffer.from(user.password_hash, 'hex'), Buffer.from(hashPassword(password || '', user.salt), 'hex')))
+            const { username, email, password } = await body(request);
+            const identifier = username ?? email;
+            if (typeof identifier !== 'string' || typeof password !== 'string')
+                return sendJson(response, 401, { error: 'Проверьте имя аккаунта и пароль.' });
+            const normalized = normalizeUsername(identifier);
+            // Old local accounts can still use their original email address.
+            const user = db.prepare('SELECT * FROM users WHERE username=?').get(normalized)
+                || db.prepare("SELECT * FROM users WHERE email=? AND email NOT LIKE '%@accounts.kitsune.invalid'").get(normalized);
+            if (!user || !crypto.timingSafeEqual(Buffer.from(user.password_hash, 'hex'), Buffer.from(hashPassword(password, user.salt), 'hex')))
                 return sendJson(response, 401, {
-                    error: 'Проверьте e-mail и пароль.'
+                    error: 'Проверьте имя аккаунта и пароль.'
                 });
             const token = crypto.randomBytes(32).toString('hex');
             db.prepare('INSERT INTO sessions (token,user_id,expires_at) VALUES (?,?,?)').run(token, user.id, Date.now() + 1000 * 60 * 60 * 24 * 30);
             response.setHeader('Set-Cookie', sessionCookie(token));
             return sendJson(response, 200, {
-                user: {
-                    id: user.id,
-                    name: user.name,
-                    email: user.email
-                }
+                user: { id: user.id, name: user.name, username: user.username }
             });
         }
         catch {
             return sendJson(response, 401, {
-                error: 'Проверьте e-mail и пароль.'
+                error: 'Проверьте имя аккаунта и пароль.'
             });
         }
     }
@@ -792,9 +797,13 @@ const server = http.createServer(async (request, response) => {
         return sendJson(response, 405, {
             error: 'Method not allowed'
         });
-    const safePath = path.normalize(decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)).replace(/^([.][.][\\/])+/, '');
-    const file = path.join(root, safePath);
-    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const asset = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    if (!publicAssets.has(asset)) {
+        response.writeHead(404);
+        return response.end('Not found');
+    }
+    const file = path.join(root, asset);
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
         response.writeHead(404);
         return response.end('Not found');
     }
@@ -803,4 +812,4 @@ const server = http.createServer(async (request, response) => {
     });
     fs.createReadStream(file).pipe(response);
 });
-server.listen(process.env.PORT || 3000, () => console.log('Kitsune: http://localhost:3000'));
+server.listen(process.env.PORT || 3000, () => console.log(`Kitsune: http://localhost:${server.address().port}`));
