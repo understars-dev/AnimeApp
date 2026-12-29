@@ -5,6 +5,10 @@ document.querySelectorAll('[data-auth-mode]').forEach(button => button.addEventL
     mode = button.dataset.authMode;
     document.querySelectorAll('[data-auth-mode]').forEach(item => item.classList.toggle('active', item === button));
     usernameField.placeholder = mode === 'register' ? 'Придумай имя аккаунта' : 'Имя аккаунта';
+    if (mode === 'register')
+        usernameField.maxLength = 30;
+    else
+        usernameField.removeAttribute('maxlength');
     passwordField.minLength = mode === 'register' ? 8 : 1;
     passwordField.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     passwordField.placeholder = mode === 'register' ? 'Минимум 8 символов' : 'Пароль';
@@ -31,7 +35,7 @@ form.addEventListener('submit', async (event) => {
             result = JSON.parse(text);
         }
         catch {
-            throw new Error(`Worker API вернул не JSON (HTTP ${response.status}). Проверьте /api/health и deployment Worker.`);
+            throw new Error(`API вернул не JSON (HTTP ${response.status}). Проверьте запуск сервера.`);
         }
         if (!response.ok) {
             error.textContent = result.error || `Ошибка API: HTTP ${response.status}.`;
@@ -41,7 +45,7 @@ form.addEventListener('submit', async (event) => {
         location.href = 'profile.html';
     }
     catch (exception) {
-        error.textContent = exception.message || 'Не удалось связаться с API Worker. Проверьте /api/health и логи Worker.';
+        error.textContent = exception.message || 'Не удалось связаться с API. Проверьте запуск и логи сервера.';
     }
     finally {
         submit.disabled = false;
