@@ -3,6 +3,84 @@ const titleSuggestions = document.querySelector('#animeCatalog');
 const genreInput = document.querySelector('#ratingForm [name="genre"]');
 const yearInput = document.querySelector('#ratingForm [name="year"]');
 const imdbInput = document.querySelector('#ratingForm [name="imdbUrl"]');
+const posterInput = titleInput.form.elements.posterUrl;
+const posterStatus = document.createElement('small');
+posterStatus.setAttribute('role', 'status');
+posterInput.after(posterStatus);
+let posterRequest;
+let automaticPoster = '';
+let automaticLink = '';
+let formVersion = 0;
+
+async function waitForPoster() {
+    const version = formVersion;
+    while (posterRequest && version === formVersion) {
+        const request = posterRequest;
+        await request.promise;
+        if (request === posterRequest) break;
+    }
+    return version === formVersion && !titleInput.form.hidden;
+}
+
+function cancelPoster() {
+    posterRequest?.controller.abort();
+    posterRequest = null;
+    posterStatus.textContent = '';
+}
+
+function updatePoster() {
+    const id = imdbInput.value.trim().match(/^https:\/\/(?:www\.)?imdb\.com\/title\/(tt\d{7,12})\/?(?:\?.*)?$/i)?.[1];
+    if (posterRequest?.id === id && id) return posterRequest.promise;
+    cancelPoster();
+    if (!id || posterInput.value.trim()) return;
+
+    const controller = new AbortController();
+    const request = { id, controller };
+    posterRequest = request;
+    const english = document.documentElement.lang === 'en';
+    posterStatus.textContent = english ? 'Looking for a poster…' : 'Ищу постер…';
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    request.promise = fetch(`/api/imdb-poster/${id}`, { signal: controller.signal })
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null)
+        .then(data => {
+            if (posterRequest !== request || posterInput.value.trim()) return;
+            if (data?.posterUrl) {
+                posterInput.value = automaticPoster = data.posterUrl;
+                posterStatus.textContent = english ? 'Poster added' : 'Постер добавлен';
+            } else {
+                posterStatus.textContent = english
+                    ? 'Poster unavailable. Paste a link or save without one.'
+                    : 'Постер не найден. Вставьте ссылку или сохраните без него.';
+            }
+        })
+        .finally(() => clearTimeout(timeout));
+    return request.promise;
+}
+
+function clearAutomaticPoster() {
+    cancelPoster();
+    if (posterInput.value === automaticPoster) posterInput.value = '';
+    automaticPoster = '';
+}
+
+posterInput.addEventListener('input', () => {
+    cancelPoster();
+    automaticPoster = '';
+});
+imdbInput.addEventListener('input', () => {
+    automaticLink = '';
+    clearAutomaticPoster();
+    updatePoster();
+});
+titleInput.form.addEventListener('reset', () => {
+    formVersion++;
+    cancelPoster();
+    automaticPoster = automaticLink = '';
+    queueMicrotask(() => {
+        if (!titleInput.form.hidden) updatePoster();
+    });
+});
 
 let imdbTitles = [];
 let imdbLoadPromise;
@@ -32,8 +110,10 @@ function normalized(value) {
 
 function findExactTitle(value) {
     const query = normalized(value);
-    return imdbTitles.find(([id, primaryTitle, originalTitle]) =>
-        normalized(primaryTitle) === query || (originalTitle && normalized(originalTitle) === query)
+    return imdbTitles.find(([id, primaryTitle, originalTitle, year, genres, russianTitles = []]) =>
+        normalized(primaryTitle) === query ||
+        (originalTitle && normalized(originalTitle) === query) ||
+        russianTitles.some(title => normalized(title) === query)
     );
 }
 
@@ -47,29 +127,39 @@ function renderTitleSuggestions(query) {
         return;
     }
 
-    const matches = [];
+    const prefixMatches = [];
+    const containsMatches = [];
     for (const title of imdbTitles) {
-        const [id, primaryTitle, originalTitle, year, genres] = title;
-        const primary = normalized(primaryTitle);
-        const original = normalized(originalTitle || '');
-        const matchAt = primary.indexOf(search);
-        const originalMatchAt = original ? original.indexOf(search) : -1;
-        if (matchAt < 0 && originalMatchAt < 0) continue;
+        const [id, primaryTitle, originalTitle, year, genres, russianTitles = []] = title;
+        let matchedName = '';
+        let matchAt = -1;
+        for (const candidate of [primaryTitle, originalTitle, ...russianTitles]) {
+            if (!candidate) continue;
+            const candidateIndex = normalized(candidate).indexOf(search);
+            if (candidateIndex >= 0 && (matchAt < 0 || candidateIndex < matchAt)) {
+                matchedName = candidate;
+                matchAt = candidateIndex;
+                if (matchAt === 0) break;
+            }
+        }
+        if (matchAt < 0) continue;
 
-        matches.push({
+        const match = {
             id,
-            name: primaryTitle,
+            name: matchedName,
+            primaryTitle,
             year,
-            genres,
-            matchAt: matchAt < 0 ? originalMatchAt + 1 : matchAt
-        });
+            genres
+        };
+        const destination = matchAt === 0 ? prefixMatches : containsMatches;
+        if (destination.length < 20) destination.push(match);
     }
 
-    matches.sort((left, right) => left.matchAt - right.matchAt || left.name.localeCompare(right.name));
+    const matches = [...prefixMatches, ...containsMatches].slice(0, 20);
     titleSuggestions.innerHTML = matches
-        .slice(0, 20)
-        .map(({ id, name, year, genres }) => {
-            const details = [year, genres?.replaceAll(',', ', ')].filter(Boolean).join(' · ');
+        .map(({ id, name, primaryTitle, year, genres }) => {
+            const titleDetails = name === primaryTitle ? '' : primaryTitle;
+            const details = [year, titleDetails, genres?.replaceAll(',', ', ')].filter(Boolean).join(' · ');
             return `<option value="${escapeSuggestion(name)}" label="${escapeSuggestion(details || id)}"></option>`;
         })
         .join('');
@@ -91,6 +181,10 @@ titleInput.addEventListener('focus', async () => {
 });
 
 titleInput.addEventListener('input', () => {
+    if (automaticLink && imdbInput.value === automaticLink) {
+        imdbInput.value = automaticLink = '';
+        clearAutomaticPoster();
+    }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(async () => {
         await loadImdbTitles();
@@ -98,16 +192,18 @@ titleInput.addEventListener('input', () => {
     }, 120);
 });
 
-titleInput.addEventListener('change', async () => {
-    await loadImdbTitles();
+titleInput.addEventListener('change', () => {
+    if (!titleInput.value.trim()) return;
     const title = findExactTitle(titleInput.value);
     if (!title) return;
 
-    const [id, primaryTitle, originalTitle, year, genres] = title;
-    titleInput.value = primaryTitle;
+    const [id, primaryTitle, originalTitle, year, genres, russianTitles = []] = title;
+    const selectedRussianTitle = russianTitles.find(name => normalized(name) === normalized(titleInput.value));
+    titleInput.value = selectedRussianTitle || primaryTitle;
     if (!genreInput.value && genres) genreInput.value = genres.replaceAll(',', ', ');
     if (!yearInput.value && year) yearInput.value = year;
-    if (!imdbInput.value) imdbInput.value = `https://www.imdb.com/title/${id}/`;
+    if (!imdbInput.value) imdbInput.value = automaticLink = `https://www.imdb.com/title/${id}/`;
+    updatePoster();
 });
 
 fetch('/api/anime')

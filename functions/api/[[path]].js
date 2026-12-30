@@ -1,3 +1,5 @@
+import { lookupPoster } from '../../imdb-poster.mjs';
+
 const encoder = new TextEncoder();
 const cookieName = 'kitsune_session';
 const animeFromRow = row => ({
@@ -100,6 +102,14 @@ export async function onRequest({ request, env }) {
     if (!db)
         return error('Не настроено подключение D1: требуется binding DATABASE.', 503);
     try {
+        const posterMatch = route.match(/^\/api\/imdb-poster\/(tt\d{7,12})$/);
+        if (posterMatch && method === 'GET') {
+            if (!await currentUser(request, db)) return error('Требуется вход.', 401);
+            const posterUrl = await lookupPoster(posterMatch[1]);
+            return json({ posterUrl }, 200, {
+                'Cache-Control': posterUrl ? 'private, max-age=86400' : 'no-store'
+            });
+        }
         if (route === '/api/health' && method === 'GET') {
             const schema = {
                 users: 'id,name,email,username,password_hash,salt,created_at',

@@ -398,6 +398,12 @@ function sessionCookie(token) {
 }
 const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
+    const posterMatch = url.pathname.match(/^\/api\/imdb-poster\/(tt\d{7,12})$/);
+    if (posterMatch && request.method === 'GET') {
+        if (!userFromSession(request)) return sendJson(response, 401, { error: 'Требуется вход.' });
+        const { lookupPoster } = await import('./imdb-poster.mjs');
+        return sendJson(response, 200, { posterUrl: await lookupPoster(posterMatch[1]) });
+    }
     if (url.pathname === '/api/auth/register' && request.method === 'POST') {
         try {
             const { name, email, password } = await body(request);

@@ -438,6 +438,7 @@ form.addEventListener('submit', async (event) => {
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
+        if (typeof waitForPoster === 'function' && !await waitForPoster()) return;
         const requestedPosition = Number(form.elements.position.value), response = await fetch(editingId ? `/api/anime-ratings/${encodeURIComponent(editingId)}` : '/api/anime-ratings', {
             method: editingId ? 'PUT' : 'POST',
             headers: {

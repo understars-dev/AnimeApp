@@ -2737,7 +2737,7 @@ body {
 .rating-table-wrap[data-view="compact"] .rating-table th,
 .rating-table-wrap[data-view="compact"] .rating-table td {
   padding:5px 7px;
-  font-size:11px
+  font-size:14px
 }
 .rating-table-wrap[data-view="compact"] .rating-table {
   min-width:0
