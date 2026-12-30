@@ -2582,6 +2582,45 @@ body {
   box-sizing:border-box;
   font:700 14px Manrope,sans-serif
 }
+#moveDialog {
+  width:min(420px,94vw);
+  padding:24px;
+  color:var(--ink);
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px
+}
+#moveDialog::backdrop {
+  background:rgba(15,45,38,.36)
+}
+#moveHeading {
+  margin:0;
+  font:800 21px Manrope,sans-serif
+}
+#moveTitle {
+  margin:10px 0 20px;
+  overflow-wrap:anywhere
+}
+#moveDialog .rating-form-grid {
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr))
+}
+#moveDialog button:disabled {
+  opacity:.55;
+  cursor:wait
+}
+.rating-row-actions button[data-move-rating] {
+  background:var(--ink);
+  color:white
+}
+[data-page="watchlist"] .rating-table-wrap[data-view="grid"] tr[data-rating-row] {
+  grid-template-rows:250px 82px 40px minmax(48px,1fr) auto
+}
+[data-page="watchlist"] .rating-table-wrap[data-view="grid"] .rating-row-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  row-gap:5px
+}
 .rating-page-error {
   min-height:18px;
   margin:0 0 10px

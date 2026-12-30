@@ -50,6 +50,25 @@
           <p class="form-error" id="ratingError"></p>
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
         </form>
+        <dialog id="moveDialog" aria-labelledby="moveHeading">
+          <form id="moveForm">
+            <h2 id="moveHeading">Перенести в рейтинг</h2>
+            <p id="moveTitle"></p>
+            <div class="rating-form-grid">
+              <label>Оценка<select name="score" required autofocus>
+                <option value="">Выберите оценку</option>
+                <option>10</option><option>9</option><option>8</option><option>7</option><option>6</option>
+                <option>5</option><option>4</option><option>3</option><option>2</option><option>1</option>
+              </select></label>
+              <label>Позиция в рейтинге<input name="position" type="number" min="1" step="1" required /></label>
+            </div>
+            <p class="form-error" id="moveError" role="alert"></p>
+            <div class="rating-form-actions">
+              <button type="button" class="rating-secondary-button" id="moveCancel">Отмена</button>
+              <button type="submit" class="submit-recipe">Перенести</button>
+            </div>
+          </form>
+        </dialog>
         <p class="form-error rating-page-error" id="ratingPageError"></p>
         <div class="rating-filter-bar" id="ratingFilterBar" hidden>
           <label class="rating-search">Поиск<input id="ratingSearch" type="search" placeholder="Название или жанр" /></label>
@@ -58,6 +77,7 @@
           <label>Сортировка<select id="ratingSort"><option value="my-order">Мой порядок</option><option value="score-desc">Оценка: выше сначала</option><option value="score-asc">Оценка: ниже сначала</option><option value="name-asc">Название: А—Я</option><option value="name-desc">Название: Я—А</option><option value="year-desc">Год: новые сначала</option><option value="views-desc">Просмотры: больше сначала</option></select></label>
         </div>
         <p class="rating-filter-summary" id="ratingFilterSummary"></p>
+        <p id="moveSuccess" role="status" hidden>Аниме перенесено. <a href="rating.html">Открыть рейтинг</a></p>
         <div class="rating-table-wrap" id="ratingTableWrap" data-view="detailed">
           <table class="rating-table">
             <thead><tr><th data-column="rank">№</th><th data-column="poster">Постер</th><th data-column="title">Аниме</th><th data-column="score">Приоритет</th><th data-column="comment">Заметка</th><th data-column="actions">Действия</th></tr></thead>

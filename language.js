@@ -1,4 +1,13 @@
 const languageTexts = {
+    'В рейтинг': 'Move to rating',
+    'Перенести в рейтинг': 'Move to rating list',
+    'Перенести': 'Move',
+    'Аниме перенесено.': 'Anime moved.',
+    'Выберите оценку': 'Choose a score',
+    'Позиция в рейтинге': 'Rating position',
+    'Это аниме уже есть в рейтинге или удалено из списка.': 'Already rated or removed from the watchlist.',
+    'Не удалось перенести аниме.': 'Could not move this anime.',
+    'Не удалось загрузить количество записей.': 'Could not load the rating count.',
     'Тест': 'Quiz',
     'Японская кухня': 'Japanese kitchen',
     'Любимые аниме': 'Favorite anime',

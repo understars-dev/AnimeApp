@@ -332,6 +332,57 @@ export async function onRequest({ request, env }) {
                 ratings: results
             });
         }
+        const transfer = route.match(/^\/api\/watchlist\/([^/]+)\/move-to-rating$/);
+        if (transfer && (method === 'GET' || method === 'POST')) {
+            if (method === 'POST' && !hasHeader(request, 'Origin', url.origin))
+                return error('Недопустимый источник запроса.', 403);
+            const user = await currentUser(request, db);
+            if (!user) return error('Требуется вход.', 401);
+            const sourceId = decodeURIComponent(transfer[1]);
+            const { next } = await db.prepare(
+                'SELECT COUNT(*) + 1 AS next FROM anime_ratings WHERE user_id = ?'
+            ).bind(user.id).first();
+            if (method === 'GET') return json({ next }, 200, { 'Cache-Control': 'no-store' });
+
+            const { score, position } = await readJson(request, 1024);
+            if (!Number.isInteger(score) || score < 1 || score > 10)
+                return error('Выберите оценку от 1 до 10.');
+            if (!Number.isInteger(position) || position < 1 || position > next)
+                return error(`Укажите позицию от 1 до ${next}.`);
+
+            const id = crypto.randomUUID();
+            // Only a successful insert authorizes reordering and removing the source.
+            const [insert] = await db.batch([
+                db.prepare(`
+                    INSERT INTO anime_ratings
+                        (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position)
+                    SELECT ?, w.user_id,w.name,w.genre,?,w.year,w.imdb_url,w.poster_url,w.views,w.comment,?
+                    FROM watchlist_items w WHERE w.id=? AND w.user_id=?
+                    AND NOT EXISTS (
+                        SELECT 1 FROM anime_ratings r WHERE r.user_id=w.user_id
+                        AND (r.name=w.name COLLATE NOCASE OR (w.imdb_url<>'' AND
+                            rtrim(substr(r.imdb_url,1,instr(r.imdb_url||'?', '?')-1),'/') =
+                            rtrim(substr(w.imdb_url,1,instr(w.imdb_url||'?', '?')-1),'/')))
+                    )
+                `).bind(id, score, position, sourceId, user.id),
+                db.prepare(`
+                    WITH ranked AS MATERIALIZED (
+                        SELECT id, ROW_NUMBER() OVER (ORDER BY position, rowid) AS place
+                        FROM anime_ratings WHERE user_id=? AND id<>?
+                    )
+                    UPDATE anime_ratings AS item SET position=place+(place>=?)
+                    FROM ranked WHERE item.id=ranked.id AND item.position<>place+(place>=?)
+                    AND EXISTS (SELECT 1 FROM anime_ratings WHERE id=?)
+                `).bind(user.id, id, position, position, id),
+                db.prepare(`
+                    DELETE FROM watchlist_items WHERE id=? AND user_id=?
+                    AND EXISTS (SELECT 1 FROM anime_ratings WHERE id=?)
+                `).bind(sourceId, user.id, id)
+            ]);
+            if (!insert.meta.changes)
+                return error('Это аниме уже есть в рейтинге или удалено из списка.', 409);
+            return json({ id, position, score }, 201);
+        }
         const watchlistMatch = route.match(/^\/api\/watchlist\/([^/]+)$/);
         if (watchlistMatch && method === 'GET') {
             const user = await currentUser(request, db);
