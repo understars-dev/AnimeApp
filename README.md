@@ -1,5 +1,11 @@
 # Kitsune — руководство пользователя
 
+## Каталог постеров
+
+[Индекс постеров](anime-posters.json) содержит ссылки, годы и нормализованные названия из [Anime Offline Database, manami-project, 2026-27](https://github.com/manami-project/anime-offline-database/releases/tag/2026-27) и сопоставления с IMDb. Производная база распространяется по [ODbL 1.0 и DbCL 1.0](https://github.com/manami-project/anime-offline-database/blob/2026-27/LICENSE). Сами изображения загружаются с внешних сайтов.
+
+Для пересборки сохраните файл релиза `anime-offline-database-minified.json` как `IMDB/anime-offline-2026-27.json` и выполните `node scripts/build-posters.js` из корня проекта.
+
 Kitsune — небольшое веб-приложение на русском языке с тестом на персонажа аниме, идеями для бэнто и японскими рецептами. Это руководство описывает текущую версию приложения.
 
 ## Содержание

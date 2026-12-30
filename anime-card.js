@@ -33,7 +33,7 @@ function render(rating) {
     const poster = document.querySelector('#animeDetailPoster');
     const posterUrl = rating.posterUrl || (watchlist ? '' : posterCatalog.find(rating)?.url);
     card.hidden = false;
-    if (!posterUrl && watchlist && !share) {
+    if (!posterUrl && !share) {
         poster.textContent = '…';
         posterCatalog.resolve(rating).then(url => showPoster(poster, rating, url));
     } else {
@@ -47,7 +47,7 @@ function showPoster(poster, rating, posterUrl) {
         image.src = posterUrl;
         image.alt = `Постер ${rating.name}`;
         image.addEventListener('error', async () => {
-            if (watchlist && !share && rating.posterUrl) {
+            if (!share && rating.posterUrl) {
                 const replacement = await posterCatalog.resolve({ ...rating, posterUrl: '' });
                 if (replacement && replacement !== posterUrl) {
                     showPoster(poster, { ...rating, posterUrl: '' }, replacement);

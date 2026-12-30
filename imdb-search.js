@@ -29,7 +29,8 @@ function cancelPoster() {
 }
 
 function updatePoster() {
-    const id = imdbInput.value.trim().match(/^https:\/\/(?:www\.)?imdb\.com\/title\/(tt\d{7,12})\/?(?:\?.*)?$/i)?.[1];
+    const item = { imdbUrl: imdbInput.value.trim(), name: titleInput.value.trim(), year: yearInput.value };
+    const id = item.imdbUrl.match(/\/title\/(tt\d{7,12})\b/i)?.[1] || (item.name && !item.imdbUrl ? item.name + '|' + item.year : '');
     if (posterRequest?.id === id && id) return posterRequest.promise;
     cancelPoster();
     if (!id || posterInput.value.trim()) return;
@@ -38,7 +39,7 @@ function updatePoster() {
     posterRequest = request;
     const english = document.documentElement.lang === 'en';
     posterStatus.textContent = english ? 'Looking for a poster…' : 'Ищу постер…';
-    request.promise = posterCatalog.resolve({ imdbUrl: imdbInput.value.trim() })
+    request.promise = posterCatalog.resolve(item)
         .then(url => {
             if (posterRequest !== request || posterInput.value.trim()) return;
             if (url) {
@@ -178,6 +179,7 @@ titleInput.addEventListener('focus', async () => {
 });
 
 titleInput.addEventListener('input', () => {
+    clearAutomaticPoster();
     if (automaticLink && imdbInput.value === automaticLink) {
         imdbInput.value = automaticLink = '';
         clearAutomaticPoster();
@@ -200,7 +202,7 @@ function fillTitle() {
     const title = known
         ? [known.id, known.names[0], '', known.year, known.genres, known.names.slice(1)]
         : findExactTitle(titleInput.value);
-    if (!title) return;
+    if (!title) return updatePoster();
     const start = yearInput.value.match(/\d{4}/)?.[0];
     if (start && title[3] && start !== title[3]) return;
 
@@ -214,6 +216,12 @@ function fillTitle() {
 }
 
 titleInput.addEventListener('change', fillTitle);
+yearInput.addEventListener('change', () => {
+    if (!imdbInput.value) {
+        clearAutomaticPoster();
+        updatePoster();
+    }
+});
 
 fetch('/api/anime')
     .then(response => response.ok ? response.json() : null)

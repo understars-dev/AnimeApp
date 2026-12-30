@@ -28,6 +28,21 @@ const posterCatalog = (() => {
     let titlesPromise;
     let titleIndex;
     const requests = new Map();
+    const key = name => normalize(name).normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    let database;
+    async function localPoster(item, id) {
+        database ??= fetch('/anime-posters.json').then(response => response.json()).catch(() => null);
+        const data = await database;
+        if (!data) return '';
+        const direct = data.entries[data.ids[id]];
+        if (direct) return direct[0];
+        const name = key(item.name);
+        if (!name) return '';
+        const year = String(item.year || '').match(/\d{4}/)?.[0];
+        const matches = data.entries.filter(([, date, aliases]) =>
+            (!year || String(date) === year) && aliases.includes(name));
+        return matches.length === 1 ? matches[0][0] : '';
+    }
 
     function loadTitles() {
         return titlesPromise ??= fetch('/imdb-animation-titles.json')
@@ -95,7 +110,11 @@ const posterCatalog = (() => {
 
     async function resolve(item) {
         if (item.posterUrl) return item.posterUrl;
-        const id = find(item)?.id || await resolveId(item);
+        const known = find(item);
+        const directId = known?.id || item.imdbUrl?.match(/\/title\/(tt\d+)\b/i)?.[1];
+        const local = await localPoster(item, directId);
+        if (local && await loadImage(local)) return local;
+        const id = directId || await resolveId(item);
         if (!id) return '';
         if (!requests.has(id)) {
             const result = fetchPoster(id).catch(() => '').then(url => {
@@ -106,7 +125,7 @@ const posterCatalog = (() => {
         }
         return requests.get(id);
     }
-    return { find, loadTitles, resolve, byId: id => entries.find(entry => entry.id === id) };
+    return { key, find, loadTitles, resolve, byId: id => entries.find(entry => entry.id === id) };
 })();
 
 if (typeof module !== 'undefined') module.exports = posterCatalog;

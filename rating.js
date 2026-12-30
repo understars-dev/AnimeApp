@@ -177,7 +177,34 @@ function visibleRatings() {
     }
     return visible;
 }
+const posterObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        posterObserver.unobserve(target);
+        const row = target.closest('[data-rating-row]');
+        const item = ratings.find(entry => entry.id === row?.dataset.ratingRow);
+        if (!item) continue;
+        posterCatalog.resolve({ ...item, posterUrl: '' }).then(url => {
+            if (!target.isConnected) return;
+            if (!url || url === target.querySelector('img')?.src) {
+                target.textContent = '—';
+                return;
+            }
+            if (!item.posterUrl) item.posterUrl = url;
+            const image = new Image();
+            image.referrerPolicy = 'no-referrer';
+            image.className = 'rating-poster-thumb';
+            image.alt = `Постер ${item.name}`;
+            image.loading = 'lazy';
+            image.src = url;
+            target.replaceChildren(image);
+            updateFloatingRatingHead();
+        });
+    }
+}, { rootMargin: '350px 0px' });
+
 function render() {
+    posterObserver.disconnect();
     document.querySelector('#ratingCount').textContent = ratings.length;
     document.querySelector('#ratingAverage').textContent = ratings.length ? (ratings.reduce((sum, item) => sum + item.score, 0) / ratings.length).toFixed(1) : '—';
     const genres = [
@@ -193,6 +220,16 @@ function render() {
         return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
     }).join('') : `<tr><td colspan="7" class="rating-empty">${ratings.length ? 'Ничего не найдено. Измени фильтры или поиск.' : 'Здесь пока пусто. Добавь первое аниме или загрузи таблицу XLSX.'}</td></tr>`;
     applyColumnVisibility();
+    if (!sharedView) {
+        rows.querySelectorAll('td[data-column="poster"]').forEach(cell => {
+            const image = cell.querySelector('img');
+            if (!image) posterObserver.observe(cell);
+            else {
+                image.addEventListener('error', () => posterObserver.observe(cell), { once: true });
+                if (image.complete && !image.naturalWidth) posterObserver.observe(cell);
+            }
+        });
+    }
     rows.querySelectorAll('[data-edit-rating]').forEach(button => button.addEventListener('click', () => openForm(ratings.find(item => item.id === button.dataset.editRating))));
     rows.querySelectorAll('[data-delete-rating]').forEach(button => button.addEventListener('click', () => removeRating(button.dataset.deleteRating)));
     updateFloatingRatingHead();

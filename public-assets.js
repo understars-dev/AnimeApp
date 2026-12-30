@@ -21,6 +21,7 @@ module.exports = [
     'anime-card.js',
     'imdb-search.js',
     'poster-catalog.js',
+    'anime-posters.json',
     'imdb-animation-titles.json',
     'language.js'
 ];
