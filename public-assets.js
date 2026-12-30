@@ -20,6 +20,7 @@ module.exports = [
     'watchlist.js',
     'anime-card.js',
     'imdb-search.js',
+    'poster-catalog.js',
     'imdb-animation-titles.json',
     'language.js'
 ];

@@ -31,9 +31,10 @@ function render(rating) {
     ].filter(Boolean).join(' · ') || 'Жанр и год не указаны';
     document.querySelector('#animeDetailComment').textContent = rating.comment || 'Комментария пока нет.';
     const poster = document.querySelector('#animeDetailPoster');
-    if (rating.posterUrl) {
+    const posterUrl = rating.posterUrl || posterCatalog.find(rating)?.url;
+    if (posterUrl) {
         const image = document.createElement('img');
-        image.src = rating.posterUrl;
+        image.src = posterUrl;
         image.alt = `Постер ${rating.name}`;
         image.addEventListener('error', () => {
             poster.textContent = 'Постер недоступен';

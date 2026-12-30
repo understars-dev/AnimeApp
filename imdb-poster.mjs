@@ -1,9 +1,9 @@
-const fallbackPosters = new Map([
-    ['tt22248376', 'https://m.media-amazon.com/images/M/MV5BZTI4ZGMxN2UtODlkYS00MTBjLWE1YzctYzc3NDViMGI0ZmJmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg']
-]);
+import posterCatalog from './poster-catalog.js';
 
 export async function lookupPoster(id) {
     if (!/^tt\d{7,12}$/.test(id)) return '';
+    const known = posterCatalog.byId(id);
+    if (known) return known.url;
     try {
         const response = await fetch(`https://api.imdbapi.dev/titles/${id}`, {
             signal: AbortSignal.timeout(3500),
@@ -21,5 +21,5 @@ export async function lookupPoster(id) {
     } catch {
         // Poster availability must not prevent saving the title.
     }
-    return fallbackPosters.get(id) || '';
+    return '';
 }

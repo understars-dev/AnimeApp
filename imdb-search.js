@@ -14,6 +14,7 @@ let formVersion = 0;
 
 async function waitForPoster() {
     const version = formVersion;
+    if (!imdbInput.value && !posterInput.value) fillTitle();
     while (posterRequest && version === formVersion) {
         const request = posterRequest;
         await request.promise;
@@ -38,6 +39,13 @@ function updatePoster() {
     const request = { id, controller };
     posterRequest = request;
     const english = document.documentElement.lang === 'en';
+    const known = posterCatalog.byId(id);
+    if (known) {
+        posterInput.value = automaticPoster = known.url;
+        posterStatus.textContent = english ? 'Poster added' : 'Постер добавлен';
+        posterRequest = null;
+        return;
+    }
     posterStatus.textContent = english ? 'Looking for a poster…' : 'Ищу постер…';
     const timeout = setTimeout(() => controller.abort(), 5000);
     request.promise = fetch(`/api/imdb-poster/${id}`, { signal: controller.signal })
@@ -78,7 +86,9 @@ titleInput.form.addEventListener('reset', () => {
     cancelPoster();
     automaticPoster = automaticLink = '';
     queueMicrotask(() => {
-        if (!titleInput.form.hidden) updatePoster();
+        if (titleInput.form.hidden) return;
+        if (imdbInput.value) updatePoster();
+        else if (!posterInput.value && titleInput.value) fillTitle();
     });
 });
 
@@ -187,15 +197,25 @@ titleInput.addEventListener('input', () => {
     }
     clearTimeout(searchTimer);
     searchTimer = setTimeout(async () => {
+        const version = formVersion;
+        const value = titleInput.value;
+        if (posterCatalog.find({ name: value, year: yearInput.value })) fillTitle();
         await loadImdbTitles();
+        if (version !== formVersion || value !== titleInput.value) return;
         renderTitleSuggestions(titleInput.value);
+        if (!imdbInput.value && document.activeElement !== titleInput) fillTitle();
     }, 120);
 });
 
-titleInput.addEventListener('change', () => {
+function fillTitle() {
     if (!titleInput.value.trim()) return;
-    const title = findExactTitle(titleInput.value);
+    const known = posterCatalog.find({ name: titleInput.value, year: yearInput.value });
+    const title = known
+        ? [known.id, known.names[0], '', known.year, known.genres, known.names.slice(1)]
+        : findExactTitle(titleInput.value);
     if (!title) return;
+    const start = yearInput.value.match(/\d{4}/)?.[0];
+    if (start && title[3] && start !== title[3]) return;
 
     const [id, primaryTitle, originalTitle, year, genres, russianTitles = []] = title;
     const selectedRussianTitle = russianTitles.find(name => normalized(name) === normalized(titleInput.value));
@@ -204,7 +224,9 @@ titleInput.addEventListener('change', () => {
     if (!yearInput.value && year) yearInput.value = year;
     if (!imdbInput.value) imdbInput.value = automaticLink = `https://www.imdb.com/title/${id}/`;
     updatePoster();
-});
+}
+
+titleInput.addEventListener('change', fillTitle);
 
 fetch('/api/anime')
     .then(response => response.ok ? response.json() : null)

@@ -97,6 +97,38 @@ function recommendations(selected, anime) {
         };
     }).sort((a, b) => Number(b.reason.includes('подборке')) - Number(a.reason.includes('подборке'))).slice(0, 9);
 }
+async function insertListEntry(db, table, userId, fields, requested) {
+    const { next } = await db.prepare(
+        `SELECT COUNT(*) + 1 AS next FROM ${table} WHERE user_id = ?`
+    ).bind(userId).first();
+    const position = requested ?? next;
+    if (!Number.isInteger(position) || position < 1 || position > next) {
+        return error(`Укажите позицию от 1 до ${next}.`);
+    }
+
+    const id = crypto.randomUUID();
+    const { name, genre, score, year, imdbUrl, posterUrl, views, comment } = fields;
+    // Number existing rows by their visible order, including gaps left by deletions.
+    await db.batch([
+        db.prepare(`
+            WITH ranked AS MATERIALIZED (
+                SELECT id, ROW_NUMBER() OVER (ORDER BY position, rowid) AS place
+                FROM ${table} WHERE user_id = ?
+            )
+            UPDATE ${table} AS item
+            SET position = ranked.place + (ranked.place >= ?)
+            FROM ranked
+            WHERE item.id = ranked.id AND item.position != ranked.place + (ranked.place >= ?)
+        `).bind(userId, position, position),
+        db.prepare(`
+            INSERT INTO ${table}
+                (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+        `).bind(id, userId, name, genre, score, year, imdbUrl, posterUrl, views, comment, position)
+    ]);
+    return json({ rating: { id, ...fields, position } }, 201);
+}
+
 export async function onRequest({ request, env }) {
     const db = env.DATABASE, url = new URL(request.url), route = url.pathname, method = request.method;
     if (!db)
@@ -321,22 +353,9 @@ export async function onRequest({ request, env }) {
             const data = await readJson(request, 20000), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score ?? 10), views = Number(data.views ?? 1);
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, приоритет и ссылку IMDb.');
-            const position = await db.prepare('SELECT COALESCE(MAX(position),0)+1 AS next FROM watchlist_items WHERE user_id=?').bind(user.id).first(), id = crypto.randomUUID();
-            await db.prepare('INSERT INTO watchlist_items (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(id, user.id, name, genre, score, year, imdbUrl, posterUrl, views, comment, position.next).run();
-            return json({
-                rating: {
-                    id,
-                    name,
-                    genre,
-                    score,
-                    year,
-                    imdbUrl,
-                    posterUrl,
-                    views,
-                    comment,
-                    position: position.next
-                }
-            }, 201);
+            return await insertListEntry(db, 'watchlist_items', user.id, {
+                name, genre, score, year, imdbUrl, posterUrl, views, comment
+            }, data.position);
         }
         if (route === '/api/watchlist/import' && method === 'POST') {
             if (!hasHeader(request, 'Origin', url.origin))
@@ -491,23 +510,9 @@ export async function onRequest({ request, env }) {
             const name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score), views = Number(data.views ?? 1);
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, оценку от 1 до 10, просмотры и ссылку IMDb.');
-            const position = await db.prepare('SELECT COALESCE(MAX(position),0)+1 AS next FROM anime_ratings WHERE user_id=?').bind(user.id).first();
-            const id = crypto.randomUUID();
-            await db.prepare('INSERT INTO anime_ratings (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind(id, user.id, name, genre, score, year, imdbUrl, posterUrl, views, comment, position.next).run();
-            return json({
-                rating: {
-                    id,
-                    name,
-                    genre,
-                    score,
-                    year,
-                    imdbUrl,
-                    posterUrl,
-                    views,
-                    comment,
-                    position: position.next
-                }
-            }, 201);
+            return await insertListEntry(db, 'anime_ratings', user.id, {
+                name, genre, score, year, imdbUrl, posterUrl, views, comment
+            }, data.position);
         }
         if (route === '/api/anime-ratings/import' && method === 'POST') {
             if (!hasHeader(request, 'Origin', url.origin))

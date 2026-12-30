@@ -37,7 +37,7 @@
           <div class="form-heading"><h2 id="ratingFormTitle">Добавить в список</h2><button type="button" id="ratingClose" aria-label="Закрыть">×</button></div>
           <div class="rating-form-grid">
             <label>Название аниме<input name="name" list="animeCatalog" maxlength="120" required placeholder="Например, Frieren" /></label>
-            <label id="ratingPositionField" hidden>Позиция в списке<input name="position" type="number" min="1" step="1" /></label>
+            <label id="ratingPositionField">Позиция в списке<input name="position" type="number" min="1" step="1" required /></label>
             <datalist id="animeCatalog"></datalist>
             <label>Ссылка на постер<input name="posterUrl" type="url" placeholder="https://…" /></label>
             <label>Жанр<input name="genre" maxlength="80" placeholder="Фэнтези, драма" /></label>
@@ -68,6 +68,7 @@
     </main>
     <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="poster-catalog.js"></script>
     <script src="watchlist.js"></script>
     <script src="imdb-search.js"></script>
   <script src="language.js"></script></body>

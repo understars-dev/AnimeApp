@@ -196,7 +196,8 @@ function render() {
     filterSummary.textContent = ratings.length ? `Показано ${visible.length} из ${ratings.length}` : '';
     rows.innerHTML = visible.length ? visible.map((item, index) => {
         const comment = String(item.comment || '');
-        return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${item.posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(item.posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${isWatchlist ? '&watchlist=1' : sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
+        const posterUrl = item.posterUrl || posterCatalog.find(item)?.url;
+        return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${isWatchlist ? '&watchlist=1' : sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
     }).join('') : `<tr><td colspan="7" class="rating-empty">${ratings.length ? 'Ничего не найдено. Измени фильтры или поиск.' : isWatchlist ? 'Список пока пуст. Добавь аниме, которое хочешь посмотреть позже.' : 'Здесь пока пусто. Добавь первое аниме или загрузи таблицу XLSX.'}</td></tr>`;
     applyColumnVisibility();
     rows.querySelectorAll('[data-edit-rating]').forEach(button => button.addEventListener('click', () => openForm(ratings.find(item => item.id === button.dataset.editRating))));
@@ -373,9 +374,9 @@ function openForm(item) {
     form.elements.views.value = '1';
     formError.textContent = '';
     document.querySelector('#ratingFormTitle').textContent = editingId ? (isWatchlist ? 'Изменить запись' : 'Изменить оценку') : (isWatchlist ? 'Добавить в список' : 'Новое аниме');
-    document.querySelector('#ratingPositionField').hidden = !item;
-    form.elements.position.max = String(Math.max(1, ratings.length));
-    form.elements.position.value = String(item?.position || ratings.length + 1);
+    const lastPosition = ratings.length + (item ? 0 : 1);
+    form.elements.position.max = String(lastPosition);
+    form.elements.position.value = String(item ? ratings.indexOf(item) + 1 : lastPosition);
     if (item)
         for (const key of [
             'name',
@@ -403,6 +404,7 @@ function closeForm() {
 }
 function formData() {
     return {
+        position: Number(form.elements.position.value),
         name: form.elements.name.value.trim(),
         genre: form.elements.genre.value.trim(),
         score: Number(form.elements.score.value),
@@ -459,7 +461,7 @@ form.addEventListener('submit', async (event) => {
         }
         if (!response.ok)
             throw new Error(data.error || 'Не удалось сохранить запись.');
-        if (editingId && requestedPosition) {
+        if (editingId && requestedPosition !== ratings.findIndex(item => item.id === editingId) + 1) {
             const ordered = [
                 ...ratings
             ].sort((a, b) => a.position - b.position), from = ordered.findIndex(item => item.id === editingId), [moved] = ordered.splice(from, 1);
