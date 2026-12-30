@@ -32,6 +32,15 @@ function render(rating) {
     document.querySelector('#animeDetailComment').textContent = rating.comment || 'Комментария пока нет.';
     const poster = document.querySelector('#animeDetailPoster');
     const posterUrl = rating.posterUrl || posterCatalog.find(rating)?.url;
+    card.hidden = false;
+    if (!posterUrl && watchlist && !share) {
+        poster.textContent = '…';
+        posterCatalog.resolve(rating).then(url => showPoster(poster, rating, url));
+    } else {
+        showPoster(poster, rating, posterUrl);
+    }
+}
+function showPoster(poster, rating, posterUrl) {
     if (posterUrl) {
         const image = document.createElement('img');
         image.src = posterUrl;
@@ -43,7 +52,6 @@ function render(rating) {
     }
     else
         poster.textContent = 'Постера нет';
-    card.hidden = false;
 }
 async function load() {
     try {

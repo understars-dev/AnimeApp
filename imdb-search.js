@@ -99,13 +99,10 @@ let searchTimer;
 
 async function loadImdbTitles() {
     if (!imdbLoadPromise) {
-        imdbLoadPromise = fetch('/imdb-animation-titles.json')
-            .then(response => {
-                if (!response.ok) throw new Error('IMDb index is unavailable.');
-                return response.json();
-            })
-            .then(data => {
-                imdbTitles = data.titles || [];
+        imdbLoadPromise = posterCatalog.loadTitles()
+            .then(titles => {
+                imdbTitles = titles;
+                if (!titles.length) imdbLoadPromise = null;
                 return imdbTitles;
             })
             .catch(() => []);

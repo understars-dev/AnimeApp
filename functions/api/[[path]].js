@@ -344,7 +344,10 @@ export async function onRequest({ request, env }) {
             ).bind(user.id).first();
             if (method === 'GET') return json({ next }, 200, { 'Cache-Control': 'no-store' });
 
-            const { score, position } = await readJson(request, 1024);
+            const { score, position, posterUrl = '' } = await readJson(request, 8192);
+            if (typeof posterUrl !== 'string' || posterUrl.length > 1000 ||
+                (posterUrl && !/^https:\/\//i.test(posterUrl)))
+                return error('Проверьте ссылку на постер.');
             if (!Number.isInteger(score) || score < 1 || score > 10)
                 return error('Выберите оценку от 1 до 10.');
             if (!Number.isInteger(position) || position < 1 || position > next)
@@ -356,7 +359,8 @@ export async function onRequest({ request, env }) {
                 db.prepare(`
                     INSERT INTO anime_ratings
                         (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position)
-                    SELECT ?, w.user_id,w.name,w.genre,?,w.year,w.imdb_url,w.poster_url,w.views,w.comment,?
+                    SELECT ?, w.user_id,w.name,w.genre,?,w.year,w.imdb_url,
+                           COALESCE(NULLIF(w.poster_url,''),?),w.views,w.comment,?
                     FROM watchlist_items w WHERE w.id=? AND w.user_id=?
                     AND NOT EXISTS (
                         SELECT 1 FROM anime_ratings r WHERE r.user_id=w.user_id
@@ -364,7 +368,7 @@ export async function onRequest({ request, env }) {
                             rtrim(substr(r.imdb_url,1,instr(r.imdb_url||'?', '?')-1),'/') =
                             rtrim(substr(w.imdb_url,1,instr(w.imdb_url||'?', '?')-1),'/')))
                     )
-                `).bind(id, score, position, sourceId, user.id),
+                `).bind(id, score, posterUrl, position, sourceId, user.id),
                 db.prepare(`
                     WITH ranked AS MATERIALIZED (
                         SELECT id, ROW_NUMBER() OVER (ORDER BY position, rowid) AS place
