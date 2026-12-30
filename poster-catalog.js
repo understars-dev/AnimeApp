@@ -66,16 +66,42 @@ const posterCatalog = (() => {
         if (matches.length === 1) return matches[0].id;
     }
 
+    function loadImage(url) {
+        return new Promise(resolve => {
+            const image = new Image();
+            image.referrerPolicy = 'no-referrer';
+            const timer = setTimeout(() => finish(''), 3500);
+            function finish(result) {
+                clearTimeout(timer);
+                image.onload = image.onerror = null;
+                resolve(result);
+            }
+            image.onload = () => finish(image.naturalWidth ? url : '');
+            image.onerror = () => finish('');
+            image.src = url;
+        });
+    }
+
+    async function fetchPoster(id) {
+        const known = entries.find(entry => entry.id === id);
+        const primary = known?.url || await fetch(`/api/imdb-poster/${id}`, {
+            signal: AbortSignal.timeout(4000)
+        }).then(response => response.ok ? response.json() : null)
+          .then(data => data?.posterUrl)
+          .catch(() => '');
+        if (primary && await loadImage(primary)) return primary;
+        return loadImage(`https://images.metahub.space/poster/medium/${id}/img`);
+    }
+
     async function resolve(item) {
-        const saved = item.posterUrl || find(item)?.url;
-        if (saved) return saved;
-        const id = await resolveId(item);
+        if (item.posterUrl) return item.posterUrl;
+        const id = find(item)?.id || await resolveId(item);
         if (!id) return '';
         if (!requests.has(id)) {
-            const result = fetch(`/api/imdb-poster/${id}`, { signal: AbortSignal.timeout(6000) })
-                .then(response => response.ok ? response.json() : null)
-                .then(data => data?.posterUrl || '')
-                .catch(() => '');
+            const result = fetchPoster(id).catch(() => '').then(url => {
+                if (!url) requests.delete(id);
+                return url;
+            });
             requests.set(id, result);
         }
         return requests.get(id);

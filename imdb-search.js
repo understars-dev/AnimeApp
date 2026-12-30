@@ -24,7 +24,6 @@ async function waitForPoster() {
 }
 
 function cancelPoster() {
-    posterRequest?.controller.abort();
     posterRequest = null;
     posterStatus.textContent = '';
 }
@@ -35,26 +34,15 @@ function updatePoster() {
     cancelPoster();
     if (!id || posterInput.value.trim()) return;
 
-    const controller = new AbortController();
-    const request = { id, controller };
+    const request = { id };
     posterRequest = request;
     const english = document.documentElement.lang === 'en';
-    const known = posterCatalog.byId(id);
-    if (known) {
-        posterInput.value = automaticPoster = known.url;
-        posterStatus.textContent = english ? 'Poster added' : 'Постер добавлен';
-        posterRequest = null;
-        return;
-    }
     posterStatus.textContent = english ? 'Looking for a poster…' : 'Ищу постер…';
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    request.promise = fetch(`/api/imdb-poster/${id}`, { signal: controller.signal })
-        .then(response => response.ok ? response.json() : null)
-        .catch(() => null)
-        .then(data => {
+    request.promise = posterCatalog.resolve({ imdbUrl: imdbInput.value.trim() })
+        .then(url => {
             if (posterRequest !== request || posterInput.value.trim()) return;
-            if (data?.posterUrl) {
-                posterInput.value = automaticPoster = data.posterUrl;
+            if (url) {
+                posterInput.value = automaticPoster = url;
                 posterStatus.textContent = english ? 'Poster added' : 'Постер добавлен';
             } else {
                 posterStatus.textContent = english
@@ -62,7 +50,9 @@ function updatePoster() {
                     : 'Постер не найден. Вставьте ссылку или сохраните без него.';
             }
         })
-        .finally(() => clearTimeout(timeout));
+        .finally(() => {
+            if (posterRequest === request) posterRequest = null;
+        });
     return request.promise;
 }
 

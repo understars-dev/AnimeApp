@@ -31,7 +31,7 @@ function render(rating) {
     ].filter(Boolean).join(' · ') || 'Жанр и год не указаны';
     document.querySelector('#animeDetailComment').textContent = rating.comment || 'Комментария пока нет.';
     const poster = document.querySelector('#animeDetailPoster');
-    const posterUrl = rating.posterUrl || posterCatalog.find(rating)?.url;
+    const posterUrl = rating.posterUrl || (watchlist ? '' : posterCatalog.find(rating)?.url);
     card.hidden = false;
     if (!posterUrl && watchlist && !share) {
         poster.textContent = '…';
@@ -43,9 +43,17 @@ function render(rating) {
 function showPoster(poster, rating, posterUrl) {
     if (posterUrl) {
         const image = document.createElement('img');
+        image.referrerPolicy = 'no-referrer';
         image.src = posterUrl;
         image.alt = `Постер ${rating.name}`;
-        image.addEventListener('error', () => {
+        image.addEventListener('error', async () => {
+            if (watchlist && !share && rating.posterUrl) {
+                const replacement = await posterCatalog.resolve({ ...rating, posterUrl: '' });
+                if (replacement && replacement !== posterUrl) {
+                    showPoster(poster, { ...rating, posterUrl: '' }, replacement);
+                    return;
+                }
+            }
             poster.textContent = 'Постер недоступен';
         });
         poster.replaceChildren(image);
