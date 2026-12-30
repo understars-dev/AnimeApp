@@ -11,6 +11,12 @@ backLink.href = share ? `rating.html?share=${encodeURIComponent(share)}` : watch
 if (watchlist)
     backLink.textContent = '← К списку';
 function render(rating) {
+    if (!share && rating.privateComment) {
+        const note = document.querySelector('#privateComment');
+        note.textContent = rating.privateComment;
+        note.parentElement.hidden = false;
+    }
+    document.querySelector('#animeStatus').textContent = watchlist && !share ? 'Посмотреть позже' : 'Просмотрено';
     document.title = `${rating.name} — Kitsune`;
     const imdbTitle = document.querySelector('#animeDetailName'), plainTitle = document.querySelector('#animeDetailNameText');
     plainTitle.textContent = rating.name;

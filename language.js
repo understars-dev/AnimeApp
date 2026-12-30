@@ -1,4 +1,10 @@
 const languageTexts = {
+    'Для себя': 'Private comment',
+    'Видно только тебе. Не входит в XLSX.': 'Only you can see this. Excluded from XLSX exports.',
+    'Просмотрено': 'Watched',
+    'Статус просмотра': 'Viewing status',
+    'Выберите приоритет': 'Choose priority',
+    'Это аниме уже есть в списке «Посмотреть позже».': 'Already in your watchlist.',
     'Восстановить': 'Restore',
     'Удалено': 'Deleted',
     'Не удалось восстановить запись.': 'Could not restore the entry.',
@@ -274,7 +280,7 @@ function applyLanguage() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
         const node = walker.currentNode;
-        if (node.parentElement.closest('script,style,textarea,input'))
+        if (node.parentElement.closest('script,style,textarea,input,[translate="no"]'))
             continue;
         node.nodeValue = translateText(node.nodeValue);
     }
@@ -299,6 +305,7 @@ applyLanguage();
 const languageObserver = new MutationObserver(records => {
     for (const record of records) {
         if (record.type === 'characterData') {
+            if (record.target.parentElement?.closest('[translate="no"]')) continue;
             const current = record.target.nodeValue, translated = translateText(current);
             if (translated !== current)
                 record.target.nodeValue = translated;
@@ -311,6 +318,7 @@ const languageObserver = new MutationObserver(records => {
         else
             for (const node of record.addedNodes) {
                 if (node.nodeType === Node.TEXT_NODE) {
+                    if (node.parentElement?.closest('[translate="no"]')) continue;
                     const current = node.nodeValue, translated = translateText(current);
                     if (translated !== current)
                         node.nodeValue = translated;

@@ -18,6 +18,7 @@ module.exports = [
     'anime.js',
     'rating.js',
     'list-removal.js',
+    'viewing-status.js',
     'watchlist.js',
     'anime-card.js',
     'imdb-search.js',

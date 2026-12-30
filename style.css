@@ -2574,6 +2574,20 @@ body {
   line-height:1.55;
   resize:vertical
 }
+.personal-note {
+  margin-top:20px;
+  padding:16px;
+  background:#e9f6f1;
+  border-radius:8px;
+  overflow-wrap:anywhere
+}
+.personal-note p {
+  white-space:pre-wrap;
+  margin:8px 0 0
+}
+.rating-form-grid textarea[name="privateComment"] {
+  min-height:110px
+}
 .rating-comment-field {
   grid-column:1/-1
 }
@@ -2590,6 +2604,24 @@ body {
   padding:0 16px;
   box-sizing:border-box;
   font:700 14px Manrope,sans-serif
+}
+.viewing-status {
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  margin:5px 0;
+  padding:4px 8px;
+  font:700 12px Manrope,sans-serif;
+  border:1px solid #b9ded4;
+  border-radius:8px;
+  background:#e1f5ee;
+  color:#216c5c
+}
+select.viewing-status:enabled {
+  cursor:pointer
+}
+.rating-table-wrap[data-view="grid"] tr[data-rating-row]:has(.viewing-status) {
+  grid-template-rows:250px 120px 40px minmax(48px,1fr) auto
 }
 #moveDialog {
   width:min(420px,94vw);
@@ -2620,9 +2652,6 @@ body {
 .rating-row-actions button[data-move-rating] {
   background:var(--ink);
   color:white
-}
-[data-page="watchlist"] .rating-table-wrap[data-view="grid"] tr[data-rating-row] {
-  grid-template-rows:250px 82px 40px minmax(48px,1fr) auto
 }
 [data-page="watchlist"] .rating-table-wrap[data-view="grid"] .rating-row-actions {
   display:flex;

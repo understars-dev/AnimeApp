@@ -45,10 +45,31 @@
             <label>IMDb ссылка<input name="imdbUrl" type="url" placeholder="https://www.imdb.com/title/tt…" /></label>
             <label>Сколько раз смотрел<input name="views" type="number" min="1" max="100000" value="1" required /></label>
             <label class="rating-comment-field">Комментарий<textarea name="comment" maxlength="10000" rows="10" placeholder="Что запомнилось? За что такая оценка?"></textarea></label>
+            <label class="rating-comment-field">Для себя<textarea name="privateComment" maxlength="10000" rows="4" placeholder="Видно только тебе. Не входит в XLSX."></textarea></label>
           </div>
           <p class="form-error" id="ratingError"></p>
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
         </form>
+        <dialog id="moveDialog" aria-labelledby="moveHeading">
+          <form id="moveForm">
+            <h2 id="moveHeading">Посмотреть позже</h2>
+            <p id="moveTitle"></p>
+            <div class="rating-form-grid">
+              <label>Приоритет<select name="score" required autofocus>
+                <option value="">Выберите приоритет</option>
+                <option>10</option><option>9</option><option>8</option><option>7</option><option>6</option>
+                <option>5</option><option>4</option><option>3</option><option>2</option><option>1</option>
+              </select></label>
+              <label>Позиция в списке<input name="position" type="number" min="1" step="1" required /></label>
+            </div>
+            <p class="form-error" id="moveError" role="alert"></p>
+            <div class="rating-form-actions">
+              <button type="button" class="rating-secondary-button" id="moveCancel">Отмена</button>
+              <button type="submit" class="submit-recipe">Перенести</button>
+            </div>
+          </form>
+        </dialog>
+        <p id="moveSuccess" role="status" hidden>Аниме перенесено. <a href="watchlist.html">Посмотреть позже</a></p>
         <p class="form-error rating-page-error" id="ratingPageError"></p>
         <div class="rating-filter-bar" id="ratingFilterBar" hidden>
           <label class="rating-search">Поиск<input id="ratingSearch" type="search" placeholder="Название или жанр" /></label>
@@ -68,6 +89,7 @@
     <footer><a class="logo" href="index.html"><span>狐</span> kitsune</a><span>Твоя маленькая Япония каждый день</span><span>© 2024</span></footer>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="poster-catalog.js"></script>
+    <script src="viewing-status.js"></script>
     <script src="list-removal.js"></script>
     <script src="rating.js"></script>
     <script src="imdb-search.js"></script>

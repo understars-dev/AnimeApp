@@ -122,9 +122,9 @@ async function insertListEntry(db, table, userId, fields, requested) {
         `).bind(userId, position, position),
         db.prepare(`
             INSERT INTO ${table}
-                (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?)
-        `).bind(id, userId, name, genre, score, year, imdbUrl, posterUrl, views, comment, position)
+                (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+        `).bind(id, userId, name, genre, score, year, imdbUrl, posterUrl, views, comment, fields.privateComment, position)
     ]);
     return json({ rating: { id, ...fields, position } }, 201);
 }
@@ -150,8 +150,8 @@ export async function onRequest({ request, env }) {
                 favorite_anime: 'user_id,anime_id,position',
                 user_recipes: 'id,user_id,name,time,description,ingredients,steps,image,created_at',
                 anime_catalog: 'id,name,genre,genres_json,emoji,tone,anilist_name,sort_order',
-                anime_ratings: 'id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position,created_at,updated_at',
-                watchlist_items: 'id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position,created_at,updated_at',
+                anime_ratings: 'id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position,created_at,updated_at',
+                watchlist_items: 'id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position,created_at,updated_at',
                 anime_rating_shares: 'user_id,token,created_at'
             }, missing = [];
             for (const [table, columns] of Object.entries(schema)) {
@@ -327,20 +327,23 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const { results = [] } = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,position FROM watchlist_items WHERE user_id=? ORDER BY position ASC').bind(user.id).all();
+            const { results = [] } = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,private_comment AS privateComment,position FROM watchlist_items WHERE user_id=? ORDER BY position ASC').bind(user.id).all();
             return json({
                 ratings: results
             });
         }
-        const transfer = route.match(/^\/api\/watchlist\/([^/]+)\/move-to-rating$/);
+        const toPlans = route.match(/^\/api\/anime-ratings\/([^/]+)\/move-to-watchlist$/);
+        const transfer = toPlans || route.match(/^\/api\/watchlist\/([^/]+)\/move-to-rating$/);
         if (transfer && (method === 'GET' || method === 'POST')) {
             if (method === 'POST' && !hasHeader(request, 'Origin', url.origin))
                 return error('Недопустимый источник запроса.', 403);
             const user = await currentUser(request, db);
             if (!user) return error('Требуется вход.', 401);
+            const sourceTable = toPlans ? 'anime_ratings' : 'watchlist_items';
+            const destination = toPlans ? 'watchlist_items' : 'anime_ratings';
             const sourceId = decodeURIComponent(transfer[1]);
             const { next } = await db.prepare(
-                'SELECT COUNT(*) + 1 AS next FROM anime_ratings WHERE user_id = ?'
+                `SELECT COUNT(*) + 1 AS next FROM ${destination} WHERE user_id = ?`
             ).bind(user.id).first();
             if (method === 'GET') return json({ next }, 200, { 'Cache-Control': 'no-store' });
 
@@ -357,13 +360,13 @@ export async function onRequest({ request, env }) {
             // Only a successful insert authorizes reordering and removing the source.
             const [insert] = await db.batch([
                 db.prepare(`
-                    INSERT INTO anime_ratings
-                        (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position)
+                    INSERT INTO ${destination}
+                        (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position)
                     SELECT ?, w.user_id,w.name,w.genre,?,w.year,w.imdb_url,
-                           COALESCE(NULLIF(w.poster_url,''),?),w.views,w.comment,?
-                    FROM watchlist_items w WHERE w.id=? AND w.user_id=?
+                           COALESCE(NULLIF(w.poster_url,''),?),w.views,w.comment,w.private_comment,?
+                    FROM ${sourceTable} w WHERE w.id=? AND w.user_id=?
                     AND NOT EXISTS (
-                        SELECT 1 FROM anime_ratings r WHERE r.user_id=w.user_id
+                        SELECT 1 FROM ${destination} r WHERE r.user_id=w.user_id
                         AND (r.name=w.name COLLATE NOCASE OR (w.imdb_url<>'' AND
                             rtrim(substr(r.imdb_url,1,instr(r.imdb_url||'?', '?')-1),'/') =
                             rtrim(substr(w.imdb_url,1,instr(w.imdb_url||'?', '?')-1),'/')))
@@ -372,19 +375,19 @@ export async function onRequest({ request, env }) {
                 db.prepare(`
                     WITH ranked AS MATERIALIZED (
                         SELECT id, ROW_NUMBER() OVER (ORDER BY position, rowid) AS place
-                        FROM anime_ratings WHERE user_id=? AND id<>?
+                        FROM ${destination} WHERE user_id=? AND id<>?
                     )
-                    UPDATE anime_ratings AS item SET position=place+(place>=?)
+                    UPDATE ${destination} AS item SET position=place+(place>=?)
                     FROM ranked WHERE item.id=ranked.id AND item.position<>place+(place>=?)
-                    AND EXISTS (SELECT 1 FROM anime_ratings WHERE id=?)
+                    AND EXISTS (SELECT 1 FROM ${destination} WHERE id=?)
                 `).bind(user.id, id, position, position, id),
                 db.prepare(`
-                    DELETE FROM watchlist_items WHERE id=? AND user_id=?
-                    AND EXISTS (SELECT 1 FROM anime_ratings WHERE id=?)
+                    DELETE FROM ${sourceTable} WHERE id=? AND user_id=?
+                    AND EXISTS (SELECT 1 FROM ${destination} WHERE id=?)
                 `).bind(sourceId, user.id, id)
             ]);
             if (!insert.meta.changes)
-                return error('Это аниме уже есть в рейтинге или удалено из списка.', 409);
+                return error(toPlans ? 'Это аниме уже есть в списке «Посмотреть позже».' : 'Это аниме уже есть в рейтинге или удалено из списка.', 409);
             return json({ id, position, score }, 201);
         }
         const watchlistMatch = route.match(/^\/api\/watchlist\/([^/]+)$/);
@@ -392,7 +395,7 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const rating = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,position FROM watchlist_items WHERE id=? AND user_id=?').bind(decodeURIComponent(watchlistMatch[1]), user.id).first();
+            const rating = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,private_comment AS privateComment,position FROM watchlist_items WHERE id=? AND user_id=?').bind(decodeURIComponent(watchlistMatch[1]), user.id).first();
             if (!rating)
                 return error('Аниме не найдено в списке «Посмотреть позже».', 404);
             return json({
@@ -405,11 +408,13 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const data = await readJson(request, 20000), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score ?? 10), views = Number(data.views ?? 1);
+            const data = await readJson(request, 140000), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score ?? 10), views = Number(data.views ?? 1);
+            if (data.privateComment !== undefined && (typeof data.privateComment !== 'string' || data.privateComment.length > 10000))
+                return error('Личный комментарий должен содержать не более 10 000 символов.');
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, приоритет и ссылку IMDb.');
             return await insertListEntry(db, 'watchlist_items', user.id, {
-                name, genre, score, year, imdbUrl, posterUrl, views, comment
+                name, genre, score, year, imdbUrl, posterUrl, views, comment, privateComment: data.privateComment?.trim() || ''
             }, data.position);
         }
         if (route === '/api/watchlist/import' && method === 'POST') {
@@ -469,10 +474,12 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const data = await readJson(request, 20000), id = decodeURIComponent(watchlistMatch[1]), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score ?? 10), views = Number(data.views ?? 1);
+            const data = await readJson(request, 140000), id = decodeURIComponent(watchlistMatch[1]), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score ?? 10), views = Number(data.views ?? 1);
+            if (data.privateComment !== undefined && (typeof data.privateComment !== 'string' || data.privateComment.length > 10000))
+                return error('Личный комментарий должен содержать не более 10 000 символов.');
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, приоритет и ссылку IMDb.');
-            const result = await db.prepare('UPDATE watchlist_items SET name=?,genre=?,score=?,year=?,imdb_url=?,poster_url=?,views=?,comment=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?').bind(name, genre, score, year, imdbUrl, posterUrl, views, comment, id, user.id).run();
+            const result = await db.prepare('UPDATE watchlist_items SET name=?,genre=?,score=?,year=?,imdb_url=?,poster_url=?,views=?,comment=?,private_comment=COALESCE(?,private_comment),updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?').bind(name, genre, score, year, imdbUrl, posterUrl, views, comment, data.privateComment?.trim() ?? null, id, user.id).run();
             if (!result.meta.changes)
                 return error('Запись списка не найдена.', 404);
             return json({
@@ -506,7 +513,7 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const { results = [] } = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,position FROM anime_ratings WHERE user_id=? ORDER BY position ASC').bind(user.id).all();
+            const { results = [] } = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,private_comment AS privateComment,position FROM anime_ratings WHERE user_id=? ORDER BY position ASC').bind(user.id).all();
             return json({
                 ratings: results
             });
@@ -561,12 +568,14 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const data = await readJson(request, 20000);
+            const data = await readJson(request, 140000);
             const name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score), views = Number(data.views ?? 1);
+            if (data.privateComment !== undefined && (typeof data.privateComment !== 'string' || data.privateComment.length > 10000))
+                return error('Личный комментарий должен содержать не более 10 000 символов.');
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, оценку от 1 до 10, просмотры и ссылку IMDb.');
             return await insertListEntry(db, 'anime_ratings', user.id, {
-                name, genre, score, year, imdbUrl, posterUrl, views, comment
+                name, genre, score, year, imdbUrl, posterUrl, views, comment, privateComment: data.privateComment?.trim() || ''
             }, data.position);
         }
         if (route === '/api/anime-ratings/import' && method === 'POST') {
@@ -625,7 +634,7 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const rating = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,position FROM anime_ratings WHERE id=? AND user_id=?').bind(decodeURIComponent(animeRatingMatch[1]), user.id).first();
+            const rating = await db.prepare('SELECT id,name,genre,score,year,imdb_url AS imdbUrl,poster_url AS posterUrl,views,comment,private_comment AS privateComment,position FROM anime_ratings WHERE id=? AND user_id=?').bind(decodeURIComponent(animeRatingMatch[1]), user.id).first();
             if (!rating)
                 return error('Аниме не найдено в рейтинге.', 404);
             return json({
@@ -638,10 +647,12 @@ export async function onRequest({ request, env }) {
             const user = await currentUser(request, db);
             if (!user)
                 return error('Требуется вход.', 401);
-            const data = await readJson(request, 20000), id = decodeURIComponent(animeRatingMatch[1]), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score), views = Number(data.views ?? 1);
+            const data = await readJson(request, 140000), id = decodeURIComponent(animeRatingMatch[1]), name = typeof data.name === 'string' ? data.name.trim() : '', genre = typeof data.genre === 'string' ? data.genre.trim() : '', year = typeof data.year === 'string' ? data.year.trim() : '', imdbUrl = typeof data.imdbUrl === 'string' ? data.imdbUrl.trim() : '', posterUrl = typeof data.posterUrl === 'string' ? data.posterUrl.trim() : '', comment = typeof data.comment === 'string' ? data.comment.trim() : '', score = Number(data.score), views = Number(data.views ?? 1);
+            if (data.privateComment !== undefined && (typeof data.privateComment !== 'string' || data.privateComment.length > 10000))
+                return error('Личный комментарий должен содержать не более 10 000 символов.');
             if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                 return error('Проверьте название, жанр, оценку от 1 до 10, просмотры и ссылку IMDb.');
-            const result = await db.prepare('UPDATE anime_ratings SET name=?,genre=?,score=?,year=?,imdb_url=?,poster_url=?,views=?,comment=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?').bind(name, genre, score, year, imdbUrl, posterUrl, views, comment, id, user.id).run();
+            const result = await db.prepare('UPDATE anime_ratings SET name=?,genre=?,score=?,year=?,imdb_url=?,poster_url=?,views=?,comment=?,private_comment=COALESCE(?,private_comment),updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?').bind(name, genre, score, year, imdbUrl, posterUrl, views, comment, data.privateComment?.trim() ?? null, id, user.id).run();
             if (!result.meta.changes)
                 return error('Запись рейтинга не найдена.', 404);
             return json({

@@ -232,6 +232,7 @@ function render() {
     }
     rows.querySelectorAll('[data-edit-rating]').forEach(button => button.addEventListener('click', () => openForm(ratings.find(item => item.id === button.dataset.editRating))));
     rows.querySelectorAll('[data-delete-rating]').forEach(button => button.addEventListener('click', () => removeRating(button.dataset.deleteRating)));
+    addViewingStatuses();
     showRemovedEntries();
     updateFloatingRatingHead();
 }
@@ -415,6 +416,7 @@ function openForm(item) {
             'score',
             'year',
             'views',
+            'privateComment',
             'comment',
             'posterUrl'
         ])
@@ -443,7 +445,8 @@ function formData() {
         imdbUrl: form.elements.imdbUrl.value.trim(),
         posterUrl: form.elements.posterUrl.value.trim(),
         views: Number(form.elements.views.value),
-        comment: form.elements.comment.value.trim()
+        comment: form.elements.comment.value.trim(),
+        privateComment: form.elements.privateComment.value.trim()
     };
 }
 function validateForm() {
