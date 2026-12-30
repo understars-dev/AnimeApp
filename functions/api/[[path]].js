@@ -427,6 +427,8 @@ export async function onRequest({ request, env }) {
             if (!Array.isArray(ratings) || !ratings.length || ratings.length > 2000)
                 return error('В файле должно быть от 1 до 2000 строк.');
             const clean = ratings.map((row, index) => {
+                if (row.privateComment !== undefined && (typeof row.privateComment !== 'string' || row.privateComment.length > 10000))
+                    throw new Error(`Проверь строку ${index + 1}: неверные значения.`);
                 const name = typeof row.name === 'string' ? row.name.trim() : '', genre = typeof row.genre === 'string' ? row.genre.trim() : '', year = typeof row.year === 'string' ? row.year.trim() : '', imdbUrl = typeof row.imdbUrl === 'string' ? row.imdbUrl.trim() : '', posterUrl = typeof row.posterUrl === 'string' ? row.posterUrl.trim() : '', comment = typeof row.comment === 'string' ? row.comment.trim() : '', score = Number(row.score ?? 10), views = Number(row.views ?? 1);
                 if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                     throw new Error(`Проверь строку ${index + 1}: неверные значения.`);
@@ -440,11 +442,12 @@ export async function onRequest({ request, env }) {
                     posterUrl,
                     views,
                     comment,
+                    privateComment: row.privateComment?.trim() ?? null,
                     position: index + 1
                 };
             });
             for (let offset = 0; offset < clean.length; offset += 100) {
-                const statements = clean.slice(offset, offset + 100).map(row => db.prepare('INSERT INTO watchlist_items (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,name) DO UPDATE SET genre=excluded.genre,score=excluded.score,year=excluded.year,imdb_url=excluded.imdb_url,poster_url=excluded.poster_url,views=excluded.views,comment=excluded.comment,position=excluded.position,updated_at=CURRENT_TIMESTAMP').bind(row.id, user.id, row.name, row.genre, row.score, row.year, row.imdbUrl, row.posterUrl, row.views, row.comment, row.position));
+                const statements = clean.slice(offset, offset + 100).map(row => db.prepare('INSERT INTO watchlist_items (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,COALESCE(?,\'\'),?) ON CONFLICT(user_id,name) DO UPDATE SET genre=excluded.genre,score=excluded.score,year=excluded.year,imdb_url=excluded.imdb_url,poster_url=excluded.poster_url,views=excluded.views,comment=excluded.comment,private_comment=COALESCE(?,private_comment),position=excluded.position,updated_at=CURRENT_TIMESTAMP').bind(row.id, user.id, row.name, row.genre, row.score, row.year, row.imdbUrl, row.posterUrl, row.views, row.comment, row.privateComment, row.position, row.privateComment));
                 await db.batch(statements);
             }
             return json({
@@ -588,6 +591,8 @@ export async function onRequest({ request, env }) {
             if (!Array.isArray(ratings) || !ratings.length || ratings.length > 2000)
                 return error('В файле должно быть от 1 до 2000 строк рейтинга.');
             const clean = ratings.map((row, index) => {
+                if (row.privateComment !== undefined && (typeof row.privateComment !== 'string' || row.privateComment.length > 10000))
+                    throw new Error(`Проверь строку ${index + 1}: неверные значения.`);
                 const name = typeof row.name === 'string' ? row.name.trim() : '', genre = typeof row.genre === 'string' ? row.genre.trim() : '', year = typeof row.year === 'string' ? row.year.trim() : '', imdbUrl = typeof row.imdbUrl === 'string' ? row.imdbUrl.trim() : '', posterUrl = typeof row.posterUrl === 'string' ? row.posterUrl.trim() : '', comment = typeof row.comment === 'string' ? row.comment.trim() : '', score = Number(row.score), views = Number(row.views ?? 1);
                 if (!name || name.length > 120 || genre.length > 80 || year.length > 30 || !Number.isInteger(score) || score < 1 || score > 10 || !Number.isInteger(views) || views < 1 || views > 100000 || comment.length > 10000 || posterUrl.length > 1000 || (posterUrl && !/^https:\/\//i.test(posterUrl)) || imdbUrl && !/^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(imdbUrl))
                     throw new Error(`Проверь строку ${index + 1}: неверные значения.`);
@@ -601,11 +606,12 @@ export async function onRequest({ request, env }) {
                     posterUrl,
                     views,
                     comment,
+                    privateComment: row.privateComment?.trim() ?? null,
                     position: index + 1
                 };
             });
             for (let offset = 0; offset < clean.length; offset += 100) {
-                const statements = clean.slice(offset, offset + 100).map(row => db.prepare('INSERT INTO anime_ratings (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,name) DO UPDATE SET genre=excluded.genre,score=excluded.score,year=excluded.year,imdb_url=excluded.imdb_url,poster_url=excluded.poster_url,views=excluded.views,comment=excluded.comment,position=excluded.position,updated_at=CURRENT_TIMESTAMP').bind(row.id, user.id, row.name, row.genre, row.score, row.year, row.imdbUrl, row.posterUrl, row.views, row.comment, row.position));
+                const statements = clean.slice(offset, offset + 100).map(row => db.prepare('INSERT INTO anime_ratings (id,user_id,name,genre,score,year,imdb_url,poster_url,views,comment,private_comment,position) VALUES (?,?,?,?,?,?,?,?,?,?,COALESCE(?,\'\'),?) ON CONFLICT(user_id,name) DO UPDATE SET genre=excluded.genre,score=excluded.score,year=excluded.year,imdb_url=excluded.imdb_url,poster_url=excluded.poster_url,views=excluded.views,comment=excluded.comment,private_comment=COALESCE(?,private_comment),position=excluded.position,updated_at=CURRENT_TIMESTAMP').bind(row.id, user.id, row.name, row.genre, row.score, row.year, row.imdbUrl, row.posterUrl, row.views, row.comment, row.privateComment, row.position, row.privateComment));
                 await db.batch(statements);
             }
             return json({

@@ -2417,14 +2417,16 @@ footer .logo {
 button,input,textarea,select {
   font-family:inherit
 }
-@media (prefers-reduced-motion:no-preference) {
-  :where(button,.rating-secondary-button,.rating-upload-button,.rating-imdb-button) {
-    transition:scale 150ms ease-out
-  }
-  :is(button:enabled,.rating-secondary-button,.rating-upload-button,.rating-imdb-button):not(:disabled):active {
-    scale:.96;
-    transition-duration:55ms
-  }
+.button-press-wave {
+  position:fixed;
+  z-index:10000;
+  pointer-events:none;
+  border:2px solid #269d86;
+  border-radius:50%;
+  width:36px;
+  height:36px;
+  margin:-18px;
+  background:rgba(78,203,174,.22)
 }
 body {
   font-size:15px;
@@ -2620,7 +2622,7 @@ body {
 select.viewing-status:enabled {
   cursor:pointer
 }
-.rating-table-wrap[data-view="grid"] tr[data-rating-row]:has(.viewing-status) {
+.rating-table-wrap[data-view="grid"] tr[data-rating-row]:has(.viewing-status:not([hidden])) {
   grid-template-rows:250px 120px 40px minmax(48px,1fr) auto
 }
 #moveDialog {

@@ -45,8 +45,8 @@
             <label>Год<input name="year" maxlength="30" placeholder="2023 – 2024" /></label>
             <label>IMDb ссылка<input name="imdbUrl" type="url" placeholder="https://www.imdb.com/title/tt…" /></label>
             <label hidden>Просмотры<input name="views" type="number" min="1" max="100000" value="1" required /></label>
-            <label class="rating-comment-field">Заметка<textarea name="comment" maxlength="10000" rows="10" placeholder="Почему хочешь посмотреть?"></textarea></label>
-            <label class="rating-comment-field">Для себя<textarea name="privateComment" maxlength="10000" rows="4" placeholder="Видно только тебе. Не входит в XLSX."></textarea></label>
+            <label class="rating-comment-field">Публичный комментарий<textarea name="comment" maxlength="10000" rows="10" placeholder="Почему хочешь посмотреть?"></textarea></label>
+            <label class="rating-comment-field">Личный комментарий<textarea name="privateComment" maxlength="10000" rows="4" placeholder="Виден только тебе. Включается в XLSX."></textarea></label>
           </div>
           <p class="form-error" id="ratingError"></p>
           <div class="rating-form-actions"><button type="button" class="rating-secondary-button" id="ratingCancel">Отмена</button><button type="submit" class="submit-recipe">Сохранить</button></div>
@@ -81,7 +81,7 @@
         <p id="moveSuccess" role="status" hidden>Аниме перенесено. <a href="rating.html">Открыть рейтинг</a></p>
         <div class="rating-table-wrap" id="ratingTableWrap" data-view="detailed">
           <table class="rating-table">
-            <thead><tr><th data-column="rank">№</th><th data-column="poster">Постер</th><th data-column="title">Аниме</th><th data-column="score">Приоритет</th><th data-column="comment">Заметка</th><th data-column="actions">Действия</th></tr></thead>
+            <thead><tr><th data-column="rank">№</th><th data-column="poster">Постер</th><th data-column="title">Аниме</th><th data-column="score">Приоритет</th><th data-column="comment">Публичный комментарий</th><th data-column="actions">Действия</th></tr></thead>
             <tbody id="ratingRows"><tr><td colspan="7" class="rating-empty">Загружаем твой рейтинг…</td></tr></tbody>
           </table>
         </div>
@@ -94,5 +94,6 @@
     <script src="list-removal.js"></script>
     <script src="watchlist.js"></script>
     <script src="imdb-search.js"></script>
+  <script src="button-feedback.js"></script>
   <script src="language.js"></script></body>
 </html>

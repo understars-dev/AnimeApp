@@ -1,8 +1,11 @@
 const languageTexts = {
-    'Для себя': 'Private comment',
-    'Видно только тебе. Не входит в XLSX.': 'Only you can see this. Excluded from XLSX exports.',
+    'Личный комментарий': 'Private comment',
+    'Публичный комментарий': 'Public comment',
+    'Показать публичный комментарий': 'Show public comment',
+    'Виден только тебе. Включается в XLSX.': 'Only you can see this. Included in XLSX exports.',
     'Просмотрено': 'Watched',
     'Статус просмотра': 'Viewing status',
+    'Статус': 'Status',
     'Выберите приоритет': 'Choose priority',
     'Это аниме уже есть в списке «Посмотреть позже».': 'Already in your watchlist.',
     'Восстановить': 'Restore',

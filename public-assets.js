@@ -25,5 +25,6 @@ module.exports = [
     'poster-catalog.js',
     'anime-posters.json',
     'imdb-animation-titles.json',
-    'language.js'
+    'language.js',
+    'button-feedback.js'
 ];

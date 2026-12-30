@@ -14,9 +14,10 @@ const columnLabels = {
     genre: 'Жанр',
     score: 'Оценка',
     year: 'Год',
+    status: 'Статус',
     imdb: 'IMDb',
     views: 'Просмотры',
-    comment: 'Комментарий',
+    comment: 'Публичный комментарий',
     actions: 'Действия'
 }, columnDefaults = Object.fromEntries(Object.keys(columnLabels).map(key => [
     key,
@@ -217,7 +218,7 @@ function render() {
     rows.innerHTML = visible.length ? visible.map((item, index) => {
         const comment = String(item.comment || '');
         const posterUrl = item.posterUrl || posterCatalog.find(item)?.url;
-        return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
+        return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать публичный комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
     }).join('') : `<tr><td colspan="7" class="rating-empty">${ratings.length ? 'Ничего не найдено. Измени фильтры или поиск.' : 'Здесь пока пусто. Добавь первое аниме или загрузи таблицу XLSX.'}</td></tr>`;
     applyColumnVisibility();
     if (!sharedView) {
@@ -540,7 +541,8 @@ async function exportXlsx() {
         item.year,
         item.imdbUrl,
         item.views,
-        item.comment
+        item.comment,
+        item.privateComment || ''
     ]);
     const sheet = XLSX.utils.aoa_to_sheet([
         [
@@ -552,7 +554,8 @@ async function exportXlsx() {
             'Year',
             'IMDB',
             'Views',
-            'Comment'
+            'Публичный комментарий',
+            'Личный комментарий'
         ],
         ...records
     ]);
@@ -580,6 +583,9 @@ async function exportXlsx() {
         },
         {
             wch: 12
+        },
+        {
+            wch: 70
         },
         {
             wch: 70
@@ -646,7 +652,10 @@ async function importXlsx(file) {
         ]),
         comment: column([
             'comment',
-            'комментарий'
+            'комментарий', 'заметка', 'note', 'публичный комментарий', 'public comment'
+        ]),
+        privateComment: column([
+            'личный комментарий', 'для себя', 'private comment', 'privatecomment'
         ])
     };
     if (columns.name < 0 || columns.score < 0)
@@ -665,7 +674,8 @@ async function importXlsx(file) {
             imdbUrl: /^https:\/\/(?:www\.)?imdb\.com\/title\/tt\d+\/?(?:\?.*)?$/.test(rawImdb) ? rawImdb : '',
             posterUrl: /^https:\/\//i.test(rawPoster) ? rawPoster : '',
             views: Number.isInteger(viewsRaw) && viewsRaw > 0 ? viewsRaw : 1,
-            comment: String(get('comment')).trim()
+            comment: String(get('comment')).trim(),
+            privateComment: columns.privateComment < 0 ? undefined : String(get('privateComment')).trim()
         });
     }
     if (!imported.length)

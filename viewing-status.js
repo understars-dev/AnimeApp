@@ -5,6 +5,8 @@ function addViewingStatuses() {
     for (const row of rows.querySelectorAll('[data-rating-row]')) {
         const status = document.createElement('select');
         status.className = 'viewing-status';
+        status.dataset.column = 'status';
+        status.hidden = !visibleColumns.status;
         status.setAttribute('aria-label', 'Статус просмотра');
         status.add(new Option('Посмотреть позже', 'planned'));
         status.add(new Option('Просмотрено', 'watched'));
