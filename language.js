@@ -1,4 +1,7 @@
 const languageTexts = {
+    'Восстановить': 'Restore',
+    'Удалено': 'Deleted',
+    'Не удалось восстановить запись.': 'Could not restore the entry.',
     'В рейтинг': 'Move to rating',
     'Перенести в рейтинг': 'Move to rating list',
     'Перенести': 'Move',

@@ -249,6 +249,7 @@ function render() {
         button.before(move);
     });
     rows.querySelectorAll('[data-delete-rating]').forEach(button => button.addEventListener('click', () => removeRating(button.dataset.deleteRating)));
+    showRemovedEntries();
     updateFloatingRatingHead();
 }
 const moveDialog = document.querySelector('#moveDialog');
@@ -614,27 +615,6 @@ form.addEventListener('submit', async (event) => {
         submit.disabled = false;
     }
 });
-async function removeRating(id) {
-    if (!window.confirm('Удалить эту запись из рейтинга?'))
-        return;
-    try {
-        const response = await fetch(`${ratingApi}/${encodeURIComponent(id)}`, {
-            method: 'DELETE'
-        });
-        const data = await response.json();
-        if (response.status === 401) {
-            location.replace('auth.html');
-            return;
-        }
-        if (!response.ok)
-            throw new Error(data.error || 'Не удалось удалить запись.');
-        ratings = ratings.filter(item => item.id !== id);
-        render();
-    }
-    catch (exception) {
-        pageError.textContent = exception.message || 'Не удалось удалить запись.';
-    }
-}
 async function exportXlsx() {
     if (!window.XLSX) {
         pageError.textContent = 'Не загрузилась библиотека XLSX. Проверь подключение к интернету и попробуй снова.';

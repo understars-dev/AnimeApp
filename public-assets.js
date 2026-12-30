@@ -17,6 +17,7 @@ module.exports = [
     'recipe-detail.js',
     'anime.js',
     'rating.js',
+    'list-removal.js',
     'watchlist.js',
     'anime-card.js',
     'imdb-search.js',

@@ -2417,6 +2417,15 @@ footer .logo {
 button,input,textarea,select {
   font-family:inherit
 }
+@media (prefers-reduced-motion:no-preference) {
+  :where(button,.rating-secondary-button,.rating-upload-button,.rating-imdb-button) {
+    transition:scale 150ms ease-out
+  }
+  :is(button:enabled,.rating-secondary-button,.rating-upload-button,.rating-imdb-button):not(:disabled):active {
+    scale:.96;
+    transition-duration:55ms
+  }
+}
 body {
   font-size:15px;
   line-height:1.55
@@ -2882,6 +2891,23 @@ body {
   color:#1a1c1b;
   font-weight:700;
   text-decoration:none
+}
+.rating-table .removed-entry td {
+  padding:12px;
+  background:#f1f8f4;
+  text-align:center;
+  overflow-wrap:anywhere
+}
+.removed-entry button {
+  margin:4px 8px;
+  min-height:34px;
+  color:#216c5c;
+  background:white;
+  border-color:#b9d8cc
+}
+.rating-table-wrap[data-view="grid"] .removed-entry td {
+  display:block;
+  white-space:normal
 }
 .rating-row-actions {
   white-space:nowrap
