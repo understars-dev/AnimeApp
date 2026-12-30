@@ -200,10 +200,93 @@ function render() {
         return `<tr class="rating-draggable-row" draggable="${canDrag && !sharedView}" data-rating-row="${escapeHtml(item.id)}"><td data-column="rank" class="rating-rank"><span class="rating-drag-handle" aria-label="Перетащить">⠿</span>${index + 1}</td><td data-column="poster">${posterUrl ? `<img class="rating-poster-thumb" src="${escapeHtml(posterUrl)}" alt="Постер ${escapeHtml(item.name)}" loading="lazy">` : '—'}</td><td data-column="title" class="rating-title-cell"><b><a class="rating-title-link" href="anime-card.html?id=${encodeURIComponent(item.id)}${isWatchlist ? '&watchlist=1' : sharedView ? `&share=${encodeURIComponent(sharedToken)}` : ''}">${escapeHtml(item.name)}</a></b><small class="rating-title-meta"><span data-column="genre">${escapeHtml(item.genre || '—')}</span><span data-column="year">${escapeHtml(item.year || '—')}</span></small></td><td data-column="score"><span class="rating-score">${item.score}</span></td><td data-column="views">${item.views}</td><td data-column="comment" class="rating-comment-cell">${comment.length > 140 ? `<details class="rating-comment"><summary>Показать комментарий</summary><div>${escapeHtml(comment)}</div></details>` : escapeHtml(comment || '—')}</td><td data-column="actions" class="rating-row-actions">${item.imdbUrl ? `<a class="rating-imdb-button" data-column="imdb" href="${escapeHtml(item.imdbUrl)}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ''}<button type="button" data-edit-rating="${escapeHtml(item.id)}">Изменить</button><button type="button" data-delete-rating="${escapeHtml(item.id)}">Удалить</button></td></tr>`;
     }).join('') : `<tr><td colspan="7" class="rating-empty">${ratings.length ? 'Ничего не найдено. Измени фильтры или поиск.' : isWatchlist ? 'Список пока пуст. Добавь аниме, которое хочешь посмотреть позже.' : 'Здесь пока пусто. Добавь первое аниме или загрузи таблицу XLSX.'}</td></tr>`;
     applyColumnVisibility();
-    rows.querySelectorAll('[data-edit-rating]').forEach(button => button.addEventListener('click', () => openForm(ratings.find(item => item.id === button.dataset.editRating))));
+    rows.querySelectorAll('[data-edit-rating]').forEach(button => {
+        const id = button.dataset.editRating;
+        button.addEventListener('click', () => openForm(ratings.find(item => item.id === id)));
+        if (sharedView) return;
+        const move = document.createElement('button');
+        move.type = 'button';
+        move.dataset.moveRating = id;
+        move.textContent = 'В рейтинг';
+        move.addEventListener('click', () => openMoveDialog(ratings.find(item => item.id === id)));
+        button.before(move);
+    });
     rows.querySelectorAll('[data-delete-rating]').forEach(button => button.addEventListener('click', () => removeRating(button.dataset.deleteRating)));
     updateFloatingRatingHead();
 }
+const moveDialog = document.querySelector('#moveDialog');
+const moveForm = document.querySelector('#moveForm');
+const moveError = document.querySelector('#moveError');
+const moveSubmit = moveForm.querySelector('[type=submit]');
+const moveCancel = document.querySelector('#moveCancel');
+let transferUrl;
+let transferId;
+let transferring = false;
+
+moveCancel.addEventListener('click', () => moveDialog.close());
+moveDialog.addEventListener('cancel', event => {
+    if (transferring) event.preventDefault();
+});
+
+async function openMoveDialog(item) {
+    if (!item || sharedView || transferring) return;
+    document.querySelector('#moveSuccess').hidden = true;
+    transferId = item.id;
+    const url = new URL(`/api/watchlist/${encodeURIComponent(item.id)}/move-to-rating`, location.href);
+    transferUrl = url;
+    moveForm.reset();
+    moveError.textContent = '';
+    document.querySelector('#moveTitle').textContent = item.name;
+    moveSubmit.disabled = moveForm.elements.position.disabled = true;
+    moveDialog.showModal();
+    try {
+        const response = await fetch(url);
+        if (transferUrl !== url || !moveDialog.open) return;
+        if (response.status === 401) return location.replace('auth.html');
+        const { next } = await response.json();
+        if (transferUrl !== url || !moveDialog.open) return;
+        if (!response.ok || !Number.isInteger(next)) throw new Error();
+        const field = moveForm.elements.position;
+        field.max = field.value = String(next);
+        field.disabled = moveSubmit.disabled = false;
+    } catch {
+        if (transferUrl === url) moveError.textContent = 'Не удалось загрузить количество записей.';
+    }
+}
+
+moveForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (transferring || moveSubmit.disabled) return;
+    transferring = moveSubmit.disabled = moveCancel.disabled = true;
+    moveError.textContent = '';
+    try {
+        const response = await fetch(transferUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                score: Number(moveForm.elements.score.value),
+                position: moveForm.elements.position.valueAsNumber
+            })
+        });
+        if (response.status === 401) return location.replace('auth.html');
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.id) {
+            moveError.textContent = result?.error || 'Не удалось перенести аниме.';
+            return;
+        }
+        moveDialog.close();
+        if (editingId === transferId) closeForm();
+        document.querySelector('#moveSuccess').hidden = false;
+        ratings = ratings.filter(item => item.id !== transferId);
+        render();
+        await load();
+    } catch {
+        moveError.textContent = 'Не удалось перенести аниме.';
+    } finally {
+        transferring = moveSubmit.disabled = moveCancel.disabled = false;
+    }
+});
+
 function refreshFilteredView() {
     render();
 }
