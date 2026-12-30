@@ -2728,7 +2728,6 @@ select.viewing-status:enabled {
     "comment comment"
     "actions actions";
   grid-template-rows:250px 82px 40px minmax(48px,1fr) 40px;
-  min-height:520px;
   align-content:start;
   padding:10px;
   border:1px solid #e6e9e3;
