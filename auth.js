@@ -42,7 +42,7 @@ form.addEventListener('submit', async (event) => {
             return;
         }
         localStorage.setItem('kitsune-user-cache', JSON.stringify(result.user));
-        location.href = 'profile.html';
+        location.replace('rating.html');
     }
     catch (exception) {
         error.textContent = exception.message || 'Не удалось связаться с API. Проверьте запуск и логи сервера.';

@@ -1,5 +1,6 @@
 module.exports = [
     'index.html',
+    'quiz.html',
     'kitchen.html',
     'profile.html',
     'auth.html',
